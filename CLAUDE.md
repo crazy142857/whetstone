@@ -78,7 +78,7 @@ would see it. Change shared skills in that repo, never by copying one here.
 ## Tests
 
 From `web/`: `npm run lint` (zero warnings), `npm test` (unit, no build
-needed), then `npx next build && npx next start -p 3008 &` and
+needed; GitHub runs both on every PR, `.github/workflows/checks.yml`), then `npx next build && npx next start -p 3008 &` and
 `npm run test:e2e` (Playwright via `createRequire`, since the package is
 ESM; plays a full game, checks every round type's reveal, no phone
 horizontal scroll, no page errors).
