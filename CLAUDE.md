@@ -65,6 +65,15 @@ separate app and repo; don't share code between them. Original games only.
   children need `min-width: 0`; the e2e phone check compares
   `scrollWidth` to 390, because `innerWidth` grows with the overflow.
 
+## Agent playbook
+
+`.claude/skills/agent-trust-playbook/SKILL.md` is how agents work here (from
+Lauren Tan's talk on shipping many agent PRs). In short: fix a mistake as
+high up as you can (the code itself, then a lint rule or test, then a line in
+this file), so before adding a rule here, check whether it can be a check
+instead. Prove a change works the way a user would see it. The same skill is
+in Ivan's other repos; keep the copies identical.
+
 ## Tests
 
 From `web/`: `npm run lint` (zero warnings), `npm test` (unit, no build
