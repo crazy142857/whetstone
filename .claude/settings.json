@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "ivangan": {
+      "source": {
+        "source": "github",
+        "repo": "crazy142857/agent-skills"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "agent-skills@ivangan": true
+  }
+}

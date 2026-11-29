@@ -65,10 +65,20 @@ separate app and repo; don't share code between them. Original games only.
   children need `min-width: 0`; the e2e phone check compares
   `scrollWidth` to 390, because `innerWidth` grows with the overflow.
 
+## Agent playbook
+
+Shared agent skills live in `crazy142857/agent-skills`, loaded here as a
+Claude Code plugin (`.claude/settings.json`). Follow its
+`agent-trust-playbook` skill (from Lauren Tan's talk on shipping many agent
+PRs). In short: fix a mistake as high up as you can (the code itself, then a
+lint rule or test, then a line in this file), so before adding a rule here,
+check whether it can be a check instead. Prove a change works the way a user
+would see it. Change shared skills in that repo, never by copying one here.
+
 ## Tests
 
 From `web/`: `npm run lint` (zero warnings), `npm test` (unit, no build
-needed), then `npx next build && npx next start -p 3008 &` and
+needed; GitHub runs both on every PR, `.github/workflows/checks.yml`), then `npx next build && npx next start -p 3008 &` and
 `npm run test:e2e` (Playwright via `createRequire`, since the package is
 ESM; plays a full game, checks every round type's reveal, no phone
 horizontal scroll, no page errors).
