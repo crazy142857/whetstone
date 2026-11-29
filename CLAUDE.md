@@ -67,12 +67,13 @@ separate app and repo; don't share code between them. Original games only.
 
 ## Agent playbook
 
-`.claude/skills/agent-trust-playbook/SKILL.md` is how agents work here (from
-Lauren Tan's talk on shipping many agent PRs). In short: fix a mistake as
-high up as you can (the code itself, then a lint rule or test, then a line in
-this file), so before adding a rule here, check whether it can be a check
-instead. Prove a change works the way a user would see it. The same skill is
-in Ivan's other repos; keep the copies identical.
+Shared agent skills live in `crazy142857/agent-skills`, loaded here as a
+Claude Code plugin (`.claude/settings.json`). Follow its
+`agent-trust-playbook` skill (from Lauren Tan's talk on shipping many agent
+PRs). In short: fix a mistake as high up as you can (the code itself, then a
+lint rule or test, then a line in this file), so before adding a rule here,
+check whether it can be a check instead. Prove a change works the way a user
+would see it. Change shared skills in that repo, never by copying one here.
 
 ## Tests
 
