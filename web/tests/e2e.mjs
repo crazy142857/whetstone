@@ -16,6 +16,7 @@ import { dealCharts, byId as chartById, answerOf as chartAnswer } from "../lib/c
 import { dealHallucination, byId as halById, badLines } from "../lib/hallucination/score.js";
 import { dealRows, byId as rowsById, badRows } from "../lib/rows/score.js";
 import { dealDial, byId as dialById, costCurve } from "../lib/costdial/engine.js";
+import { dealRedraw, byId as redrawById, rightChoices, startChoices, scoreRedraw } from "../lib/redraw/engine.js";
 import { dealInstall, byId as insById } from "../lib/install/score.js";
 import { CHOICE_LABELS as INSTALL_LABELS } from "../lib/install/scenarios.js";
 import { dailyDeck, dateKey } from "../lib/daily.js";
@@ -301,6 +302,26 @@ try {
   await page.getByText("Your takeaways").waitFor();
   assert.ok((await page.locator("h1").textContent()).startsWith(`${dialPoints} `), "cost dial score");
 
+  // Redraw It: round 1 changes nothing, the rest set every control right.
+  await page.goto(`${BASE}/redraw?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  let redrawPoints = 0;
+  for (const [i, id] of dealRedraw(sseed).entries()) {
+    const s = redrawById[id];
+    const ch = i === 0 ? startChoices(s) : rightChoices(s);
+    for (const [ci, oi] of ch.entries()) await page.getByTestId(`opt-${s.controls[ci].id}-${oi}`).click();
+    await page.getByRole("button", { name: "It's fair now" }).click();
+    await page.getByTestId("verdict").waitFor();
+    redrawPoints += scoreRedraw(s, ch).points;
+    if (i === 0) {
+      assert.equal(await page.locator("svg.chart").count(), 2, "the fair version shows after a miss");
+      await page.screenshot({ path: `${SHOTS}/redraw-reveal.png`, fullPage: true });
+    }
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith(`${redrawPoints} `), "redraw score");
+
   await page.goto(`${BASE}/install?seed=${sseed}`);
   await page.getByRole("button", { name: "Play the challenge" }).click();
   for (const [i, id] of dealInstall(sseed).entries()) {
@@ -412,6 +433,12 @@ try {
     await phone.getByTestId("verdict").waitFor();
     await phone.screenshot({ path: `${SHOTS}/phone-cost-dial-reveal.png`, fullPage: true });
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: cost-dial");
+    await phone.goto(`${BASE}/redraw?seed=${sseed}`);
+    await phone.getByRole("button", { name: "Play the challenge" }).click();
+    await phone.getByRole("button", { name: "It's fair now" }).click();
+    await phone.getByTestId("verdict").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-redraw-reveal.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: redraw");
   }
   for (const slug of ["injection", "leak", "gatekeeper"]) {
     await phone.goto(`${BASE}/${slug}?seed=${sseed}`);

@@ -9,6 +9,7 @@ import { DATA_LESSONS } from "../lib/data/lessons.js";
 import { QUIZZES } from "../lib/quiz/index.js";
 import { ROW_LESSONS } from "../lib/rows/scenarios.js";
 import { DIAL_LESSONS } from "../lib/costdial/scenarios.js";
+import { REDRAW_LESSONS } from "../lib/redraw/scenarios.js";
 import { ROUNDS_PER_GAME } from "../lib/security/deck.js";
 import { SCENARIOS as SPIN } from "../lib/spin/scenarios.js";
 import { byId as spinById, answerOf, scoreSpin, dealSpin, HOLDS_UP_CHOICE } from "../lib/spin/score.js";
@@ -17,7 +18,7 @@ const SEEDS = Array.from({ length: 50 }, (_, i) => `s${i}`);
 const unique = (list) => new Set(list).size === list.length;
 
 test("lessons: one id space, every lesson's game is listed, every game has a guide", () => {
-  const lists = [Object.keys(SEC), Object.keys(DATA_LESSONS), Object.keys(ROW_LESSONS), Object.keys(DIAL_LESSONS), ...QUIZZES.map((q) => Object.keys(q.lessons))];
+  const lists = [Object.keys(SEC), Object.keys(DATA_LESSONS), Object.keys(ROW_LESSONS), Object.keys(DIAL_LESSONS), Object.keys(REDRAW_LESSONS), ...QUIZZES.map((q) => Object.keys(q.lessons))];
   const ids = lists.flat();
   assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), [], "lesson id used twice");
   assert.equal(Object.keys(ALL_LESSONS).length, ids.length);

@@ -429,3 +429,9 @@ a.pill { text-decoration: none; }
 .matrix { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; }
 .matrix div { background: var(--surface-2); border-radius: 8px; padding: 8px 10px; font-size: 0.85rem; color: var(--ink-2); }
 .matrix .num { display: block; font-size: 1.3rem; font-weight: 700; color: var(--ink); }
+
+/* Redraw It */
+.redraw-controls { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.seg .btn { padding: 6px 12px; }
+.seg .btn.seg-on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--surface)); font-weight: 600; }

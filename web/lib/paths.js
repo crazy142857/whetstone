@@ -35,6 +35,7 @@ export const PATHS = [
     steps: [
       { game: "spin", kind: "score", min: 600, goal: "Score 600 or more in Stat or Spin" },
       { game: "charts", kind: "score", min: 600, goal: "Score 600 or more in Chart Crimes" },
+      { game: "redraw", kind: "score", min: 400, goal: "Score 400 or more in Redraw It" },
       { game: "correlation", kind: "accuracy", rounds: 8, maxError: 0.15, goal: "Play 8 or more rounds of Guess the Correlation+ in one game, missing by 0.15 or less on average" },
     ],
   },
@@ -76,6 +77,19 @@ export const PATHS = [
       { game: "access", kind: "score", min: 600, goal: "Score 600 or more in Access Granted?" },
       { game: "leak", kind: "score", min: 600, goal: "Score 600 or more in Leak Check" },
       { game: "model-check", kind: "score", min: 600, goal: "Score 600 or more in Too Good to Be True" },
+    ],
+  },
+  {
+    id: "ml-in-practice",
+    title: "Machine learning in practice",
+    blurb:
+      "Spotting results too good to be true, finding leaks from the future, and setting the threshold that costs the least. For analysts who build models and the managers who rely on them.",
+    minutes: 45,
+    steps: [
+      { game: "model-check", kind: "score", min: 600, goal: "Score 600 or more in Too Good to Be True" },
+      { game: "leak-hunt", kind: "score", min: 600, goal: "Score 600 or more in Leak Hunt" },
+      { game: "threshold", kind: "score", min: 600, goal: "Score 600 or more in Set the Threshold" },
+      { game: "cost-dial", kind: "score", min: 400, goal: "Score 400 or more in Cost Dial" },
     ],
   },
   {

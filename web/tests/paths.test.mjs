@@ -58,6 +58,7 @@ test("paths: a path completes when its last step does", () => {
     spin: [{ at: at(1), score: 800 }],
     charts: [{ at: at(5), score: 600 }],
     correlation: [{ at: at(3), rounds: 10, avgError: 0.1 }],
+    redraw: [{ at: at(4), score: 500 }],
   };
   const all = pathProgress(p, h);
   assert.equal(all.done, true);
@@ -65,8 +66,8 @@ test("paths: a path completes when its last step does", () => {
   assert.equal(all.progress, 1);
   const two = pathProgress(p, { ...h, charts: [{ at: at(5), score: 300 }] });
   assert.equal(two.done, false);
-  assert.equal(two.doneSteps, 2);
-  assert.ok(two.progress > 0.66 && two.progress < 1);
+  assert.equal(two.doneSteps, 3);
+  assert.ok(two.progress > 0.75 && two.progress < 1);
 });
 
 test("paths: certificate references are stable and depend on all three inputs", () => {

@@ -25,7 +25,10 @@ plus AI and analytics: AI security, data strategy, governance, security,
 architecture, modeling, engineering, quality, analytics, business
 analytics, visualisation, and data science and machine learning. Each
 pillar has its own games and field-guide lessons. v0.4.0 added Stat or
-Spin, Chart Crimes, Hallucination Hunt and Install or Not, plus thirty-four
+Spin, Chart Crimes, Hallucination Hunt and Install or Not, three hands-on
+games (Bad Rows: tap the rows you wouldn't trust; Cost Dial: drag a
+model's threshold to the cheapest line; Redraw It: fix a misleading chart
+with its own settings), plus thirty-four
 scenario games on a shared quiz engine, at least three per pillar (for
 example Jailbreak Spotter, Real or Fake?, Breach Drill, Slow and Pricey,
 Fact or Dimension?, Schema Change, Root Cause, SQL Bug Hunt, Unit

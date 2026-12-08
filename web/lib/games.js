@@ -157,6 +157,19 @@ const HAND_MADE = [
     ],
   },
   {
+    pillar: "visualisation",
+    games: [
+      {
+        slug: "redraw",
+        href: "/redraw",
+        name: "Redraw It",
+        blurb:
+          "You get the chart and its author's settings. Fix the cut axis, the second scale, the running total or the wrong chart type, and leave alone what's already fair.",
+        status: "live",
+      },
+    ],
+  },
+  {
     pillar: "ml",
     games: [
       {

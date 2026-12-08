@@ -39,6 +39,15 @@ separate app and repo; don't share code between them. Original games only.
   that don't clash with a folder under `app/`. A game with `noneLabel`
   ("Nothing wrong") needs a `fair: true` lesson whose rounds have no right
   option. Put the arithmetic in the `why` so a reader can check it.
+- **Hands-on deck games** (v0.4.0) use `DeckGame` with their own Round:
+  Bad Rows (`lib/rows/`, tap rows; a duplicate names its original with
+  `dupOf` and either copy counts), Cost Dial (`lib/costdial/`, cases are
+  generated from the scenario's *id*, never a seed, so the chart is the
+  same everywhere; the cost stays hidden until the player locks in) and
+  Redraw It (`lib/redraw/`, each control's options are patches onto a
+  `components/Chart.js` spec; "either is fine" controls aren't scored).
+  Their lessons are merged into `ALL_LESSONS` in `lib/lessons.js`, and
+  each is in the daily pool (`lib/daily.js` plus `DailyGame`'s ROUNDS).
 - **Seeded games share `lib/rng.js`.** Guess the Correlation+ is seeded: the same
   seed and round number always give the same round, which challenge links
   rely on (and a daily puzzle will). Don't use `Math.random()` inside round

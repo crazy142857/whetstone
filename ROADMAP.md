@@ -36,7 +36,13 @@
   `tests/joins.test.mjs`), Night Shift, Which Check?, Funnel Fixer, Leak Hunt. A third per pillar: Real or Fake? (AI-made
   phishing and fraud), SQL Bug Hunt, Fix This Chart, Set the Threshold, Fact
   or Dimension?, Definition Duel, Breach Drill, Unit Economics, Slow and
-  Pricey, Schema Change, Root Cause, Make It Stick. Two more AI
+  Pricey, Schema Change, Root Cause, Make It Stick. Three hands-on games:
+  Bad Rows (quality; its sums are recomputed in `tests/rows.test.mjs`), Cost
+  Dial (ML; cases generated from each scenario's id, best threshold checked
+  against each lesson in `tests/costdial.test.mjs`) and Redraw It
+  (visualisation; every combination of settings is drawn in
+  `tests/redraw.test.mjs`). A seventh learning path, Machine learning in
+  practice. Two more AI
   security games, Jailbreak Spotter and Launch Review, so every OWASP LLM
   risk has at least one lesson (`tests/ai.test.mjs` checks). The field guide maps AI lessons to the OWASP Top
   10 for LLM apps. Daily puzzle (five rounds from five pillars, streaks),
@@ -47,8 +53,7 @@
   scenario game one file; candidates per pillar are on the ideas page
   (Claude artifact "Whetstone: ideas to expand it"). Hands-on formats beat
   multiple choice where they fit: write-the-SQL (analytics), drag-to-model
-  a star schema (modeling), a pipeline you wire and stress (engineering),
-  redraw-the-chart (visualisation).
+  a star schema (modeling), a pipeline you wire and stress (engineering).
 - **Team leaderboard and synced stats.** Needs identity and storage: read
   the player from Cloudflare Access's `Cf-Access-Authenticated-User-Email`
   header (verify the `Cf-Access-Jwt-Assertion` JWT, don't trust the header
