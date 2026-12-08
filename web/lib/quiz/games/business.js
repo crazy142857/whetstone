@@ -214,7 +214,7 @@ const GAME = {
         ],
       },
       options: [
-        { t: "Right: spending per order is down" },
+        { t: "The sales head is right: spending per order is down" },
         { t: "Prices must have fallen" },
         { t: "Nothing changed within either line: a bigger share of orders are curtains", right: true },
       ],

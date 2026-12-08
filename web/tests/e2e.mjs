@@ -18,6 +18,9 @@ import { dealInstall, byId as insById } from "../lib/install/score.js";
 import { CHOICE_LABELS as INSTALL_LABELS } from "../lib/install/scenarios.js";
 import { dailyDeck, dateKey } from "../lib/daily.js";
 import { PRACTICE_ROUNDS } from "../lib/correlation/practice.js";
+import { QUIZZES } from "../lib/quiz/index.js";
+import { dealQuiz, answerOf as quizAnswer } from "../lib/quiz/engine.js";
+import { GAMES } from "../lib/games.js";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -219,6 +222,15 @@ try {
   };
   await playChoice("spin", dealSpin, (id) => spinAnswer(spinById[id]), 700);
   await playChoice("charts", dealCharts, (id) => chartAnswer(chartById[id]), 700);
+  // Every pillar quiz game, played through the same way. A wrong pick in
+  // round 1 is 0 points, so each scores 700.
+  for (const q of QUIZZES) {
+    const byQ = Object.fromEntries(q.scenarios.map((x) => [x.id, x]));
+    await playChoice(q.slug, (seed) => dealQuiz(q, seed), (id) => quizAnswer(byQ[id]), 700);
+  }
+  // An unknown slug is a 404, not a crash.
+  const missing = await page.goto(`${BASE}/no-such-game`);
+  assert.equal(missing.status(), 404);
   // A chart crime's reveal shows the honest version beside it.
   await page.goto(`${BASE}/charts?seed=${sseed}`);
   await page.getByRole("button", { name: "Play the challenge" }).click();
@@ -266,8 +278,7 @@ try {
   for (const key of today) {
     await page.locator(".daily-game").waitFor();
     const game = key.split(":")[0];
-    const names = { injection: "Spot the Injection", leak: "Leak Check", gatekeeper: "Gatekeeper", hallucination: "Hallucination Hunt", install: "Install or Not", spin: "Stat or Spin", charts: "Chart Crimes" };
-    assert.equal(await page.locator(".daily-game").textContent(), `From ${names[game]}`);
+    assert.equal(await page.locator(".daily-game").textContent(), `From ${GAMES.find((g) => g.slug === game).name}`);
     const opt = page.locator(".panel .options .btn, .panel .choices .btn");
     if (await opt.count()) await opt.first().click();
     else await page.locator(".panel .btn-primary").first().click();
@@ -331,7 +342,7 @@ try {
     await phone.screenshot({ path: `${SHOTS}/phone-${slug}.png`, fullPage: true });
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, `phone scroll: ${slug}`);
   }
-  for (const slug of ["spin", "charts", "hallucination", "install"]) {
+  for (const slug of ["spin", "charts", "hallucination", "install", "grain", "kpi", "dirty-data", "pick-chart"]) {
     await phone.goto(`${BASE}/${slug}?seed=${sseed}`);
     await phone.getByRole("button", { name: "Play the challenge" }).click();
     await phone.locator(".panel").first().waitFor();

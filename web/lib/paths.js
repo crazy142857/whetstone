@@ -39,6 +39,45 @@ export const PATHS = [
     ],
   },
   {
+    id: "data-foundations",
+    title: "Building data people trust",
+    blurb:
+      "Owners and definitions, clean data, tables with the right shape, pipelines that survive reruns and late files, and where it all should live. For analysts and anyone who builds reports or pipelines.",
+    minutes: 60,
+    steps: [
+      { game: "governance", kind: "score", min: 600, goal: "Score 600 or more in Who Decides?" },
+      { game: "dirty-data", kind: "score", min: 600, goal: "Score 600 or more in Dirty Data" },
+      { game: "grain", kind: "score", min: 600, goal: "Score 600 or more in Mind the Grain" },
+      { game: "pipeline", kind: "score", min: 600, goal: "Score 600 or more in Pipeline Rescue" },
+      { game: "blueprint", kind: "score", min: 600, goal: "Score 600 or more in Blueprint" },
+    ],
+  },
+  {
+    id: "deciding-with-data",
+    title: "Deciding with data",
+    blurb:
+      "Picking data work worth doing, metrics that drive the right behaviour, experiments you can trust, and charts that answer the question. For managers and anyone who asks for or presents numbers.",
+    minutes: 50,
+    steps: [
+      { game: "worth-it", kind: "score", min: 600, goal: "Score 600 or more in Worth Building?" },
+      { game: "kpi", kind: "score", min: 600, goal: "Score 600 or more in KPI Check" },
+      { game: "ab-test", kind: "score", min: 600, goal: "Score 600 or more in A/B Test Judge" },
+      { game: "pick-chart", kind: "score", min: 600, goal: "Score 600 or more in Pick the Chart" },
+    ],
+  },
+  {
+    id: "protecting-data",
+    title: "Protecting data",
+    blurb:
+      "Access that fits the job, sharing without leaking, what never goes into an AI tool, and models that don't quietly discriminate. For anyone who handles customer or staff data.",
+    minutes: 40,
+    steps: [
+      { game: "access", kind: "score", min: 600, goal: "Score 600 or more in Access Granted?" },
+      { game: "leak", kind: "score", min: 600, goal: "Score 600 or more in Leak Check" },
+      { game: "model-check", kind: "score", min: 600, goal: "Score 600 or more in Too Good to Be True" },
+    ],
+  },
+  {
     id: "daily-habit",
     title: "A week of daily puzzles",
     blurb: "Five rounds a day, mixed from every game. Small and often beats a long course once a year.",

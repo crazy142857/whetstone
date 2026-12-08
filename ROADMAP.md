@@ -19,14 +19,34 @@
   filter, banned words, trick spotter, conversation monitor), each ending
   with a field-guide lesson.
 
+- v0.4.0: **12 pillars** (Ivan, 2026-12-08: AI security is one pillar of
+  many). The hub, field guide and stats are grouped by pillar
+  (`lib/games.js` `PILLARS`). New games: Stat or Spin (statistics traps),
+  Chart Crimes (misleading charts, each with its honest redraw),
+  Hallucination Hunt (check an AI summary against its source), Install or
+  Not (AI plugin and package supply chain), and a shared quiz engine
+  (`lib/quiz/`) with one game per remaining pillar: Who Decides?
+  (governance), Access Granted? (data security), Blueprint (architecture),
+  Mind the Grain (modeling), Pipeline Rescue (engineering), Dirty Data
+  (quality), A/B Test Judge (analytics), KPI Check (business analytics),
+  Pick the Chart (visualisation), Too Good to Be True (ML), Worth
+  Building? (strategy). The field guide maps AI lessons to the OWASP Top
+  10 for LLM apps. Daily puzzle (five rounds from five pillars, streaks),
+  learning paths with a printable certificate, correlation practice mode.
+
 ## Next
+- **Grow each pillar to several games.** The quiz engine makes a new
+  scenario game one file; candidates per pillar are on the ideas page
+  (Claude artifact "Whetstone: ideas to expand it"). Hands-on formats beat
+  multiple choice where they fit: a SQL bug hunt (analytics), drag-to-model
+  a star schema (modeling), a pipeline you wire and stress (engineering),
+  redraw-the-chart (visualisation).
 - **Team leaderboard and synced stats.** Needs identity and storage: read
   the player from Cloudflare Access's `Cf-Access-Authenticated-User-Email`
   header (verify the `Cf-Access-Jwt-Assertion` JWT, don't trust the header
   alone), and Postgres + Prisma like Groundwork/Lampstand for scores.
-- **Daily puzzle**: the same seed for everyone each day (date-based seed),
-  one attempt, team results the next morning.
-- **Practice mode** per trap type, for working on a weak spot.
+- **Daily puzzle, team view**: everyone already gets the same rounds each
+  day; team results the next morning need the leaderboard's storage.
 - More trap types for Guess the Correlation+: restricted range,
   heteroscedastic fans, clusters, Anscombe-style lookalikes.
 

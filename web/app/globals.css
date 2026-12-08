@@ -382,3 +382,9 @@ a.pill { text-decoration: none; }
 .chip { display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 0.9rem; background: var(--surface); }
 .chip:hover { border-color: var(--accent); }
 .hub-section { scroll-margin-top: 16px; }
+
+/* Narrow phones: the brand keeps its icon only, so four links fit. */
+@media (max-width: 440px) {
+  .brand span { display: none; }
+  .topbar nav { gap: 14px; }
+}

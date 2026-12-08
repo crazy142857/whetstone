@@ -116,9 +116,9 @@ const GAME = {
         "\"How many customers bought in March?\" An analyst counts rows in the order lines table for March and reports 12,400.",
       facts: ["March had 3,100 orders with an average of 4 lines each, from 2,600 customers."],
       options: [
-        { t: "Right: every row is a customer purchase" },
-        { t: "Wrong: it counts lines; the answer is the distinct count of customer IDs, 2,600", right: true },
-        { t: "Wrong: it should count orders, 3,100" },
+        { t: "12,400 is correct: every row is a customer purchase" },
+        { t: "It counts order lines; the answer is the distinct count of customer IDs, 2,600", right: true },
+        { t: "It should count orders instead: 3,100" },
       ],
       why: "One row is one order line, so counting rows gives 3,100 × 4 = 12,400 lines. Customers who bought is a distinct count of customer IDs: 2,600. Orders (3,100) still double-counts customers who ordered twice.",
       lesson: "grain",
@@ -212,9 +212,9 @@ const GAME = {
       situation:
         "Daily active users were about 1,000 every day in a week. The weekly report adds them and says 7,000 users were active that week.",
       options: [
-        { t: "Right: 7 days × 1,000" },
-        { t: "Wrong: count distinct users across the week; many are the same people each day", right: true },
-        { t: "Wrong: it should be the average, 1,000" },
+        { t: "7,000 is correct: 7 days × 1,000" },
+        { t: "Count distinct users across the week instead: many are the same people each day", right: true },
+        { t: "Use the daily average instead: 1,000" },
       ],
       why: "A distinct count doesn't add: someone active every day is counted seven times. Weekly actives must be counted again over the week's raw activity. It will be somewhere between 1,000 and 7,000.",
       lesson: "additive",

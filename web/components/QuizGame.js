@@ -53,7 +53,8 @@ export function QuizRound({ item, onScored, onNext, isLast }) {
       <div className="panel">
         <div className="card panel">
           <div className="eyebrow">{game.name}</div>
-          <p style={{ margin: 0 }}>{item.question || game.question}</p>
+          {/* A situation that already ends in a question doesn't need the game's. */}
+          <p style={{ margin: 0 }}>{item.question || (item.situation.trim().endsWith("?") ? "Pick one." : game.question)}</p>
           <div className="options" role="group" aria-label="Your answer">
             {choices.map((c) => (
               <button key={c.i} className={cls(c.i)} onClick={() => choose(c.i)} disabled={Boolean(result)} data-choice={c.i}>
