@@ -47,7 +47,18 @@ export const SECTIONS = [
   },
   {
     title: "Reading data",
+    blurb:
+      "Numbers at work come with a story attached. These games train the habit of checking the story: what the chart hides, what the average leaves out, and when a claim really does hold up.",
     games: [
+      {
+        slug: "spin",
+        href: "/spin",
+        name: "Stat or Spin",
+        skill: "Reading data",
+        blurb:
+          "A colleague says the numbers prove it. Base rates, missing denominators, cherry-picked months, averages that describe nobody: spot the trap, or say it holds up.",
+        status: "live",
+      },
       {
         slug: "correlation",
         href: "/correlation",

@@ -11,7 +11,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { randomSeed } from "@/lib/rng";
 import { summarizeDeck } from "@/lib/security/deck";
-import { LESSONS } from "@/lib/security/lessons";
+import { ALL_LESSONS as LESSONS } from "@/lib/lessons";
 import { saveGame, loadGames, bestScore } from "@/lib/client/history";
 
 export function LessonCard({ lesson }) {

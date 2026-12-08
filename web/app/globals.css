@@ -272,3 +272,24 @@ button { font: inherit; cursor: pointer; }
 .cracked .grade { font-size: 1.2rem; }
 .game > * { min-width: 0; }
 .composer textarea, .guess input { width: 100%; }
+
+/* Stat or Spin (and other multiple-choice deck games) */
+.claim { margin: 0; padding: 14px 16px; border-left: 4px solid var(--accent); background: var(--surface-2); border-radius: 0 10px 10px 0; }
+.claim p { margin: 0 0 6px; font-size: 1.05rem; font-weight: 600; }
+.claim footer { font-size: 0.85rem; }
+.facts { margin: 0; padding-left: 20px; color: var(--ink-2); font-size: 0.95rem; }
+.facts li { margin-bottom: 4px; }
+.options { display: flex; flex-direction: column; gap: 8px; }
+.btn.option { justify-content: flex-start; text-align: left; padding: 10px 12px; white-space: normal; line-height: 1.35; }
+.btn.option:disabled { cursor: default; }
+.btn.option.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 16%, var(--surface)); }
+.btn.option.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, var(--surface)); }
+.big-answer { font-weight: 700; font-size: 1.05rem; margin: 2px 0 8px !important; color: var(--ink) !important; }
+.fairer { color: var(--ink) !important; }
+
+/* Field guide parts */
+.guide-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.guide-nav a { text-decoration: none; font-size: 0.9rem; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-2); }
+.guide-part { display: flex; flex-direction: column; gap: 8px; scroll-margin-top: 16px; }
+.guide-title { font-size: 1.5rem; margin-top: 16px; padding-top: 12px; border-top: 2px solid var(--line); }
+.guide-game { font-size: 1.2rem; }
