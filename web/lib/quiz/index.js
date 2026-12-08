@@ -13,8 +13,11 @@ import business from "./games/business.js";
 import abtest from "./games/abtest.js";
 import pickchart from "./games/pickchart.js";
 import ml from "./games/ml.js";
+import joins from "./games/joins.js";
+import leakhunt from "./games/leakhunt.js";
+import funnel from "./games/funnel.js";
 
-export const QUIZZES = [strategy, governance, security, architecture, modeling, engineering, quality, abtest, business, pickchart, ml];
+export const QUIZZES = [strategy, governance, security, architecture, modeling, joins, engineering, quality, abtest, business, funnel, pickchart, ml, leakhunt];
 
 export const QUIZ_BY_SLUG = Object.fromEntries(QUIZZES.map((q) => [q.slug, q]));
 

@@ -7,6 +7,9 @@ import { quizItem } from "@/lib/quiz/items";
 import { dealQuiz, scoreQuiz, NONE_CHOICE } from "@/lib/quiz/engine";
 import { pillarOf } from "@/lib/games";
 
+// A scenario shows one `table`, or several `tables` (each with a title).
+const tablesOf = (item) => item.tables || (item.table ? [item.table] : []);
+
 // One round of any quiz game. `item.quiz` names the game, for its question
 // and its "nothing wrong" label.
 export function QuizRound({ item, onScored, onNext, isLast }) {
@@ -39,16 +42,18 @@ export function QuizRound({ item, onScored, onNext, isLast }) {
             <ul className="facts">{item.facts.map((f) => <li key={f}>{f}</li>)}</ul>
           </>
         )}
-        {item.table && (
-          <div className="quiz-table-wrap">
+        {tablesOf(item).map((t, k) => (
+          <div className="quiz-table-wrap" key={k}>
+            {t.title && <div className="eyebrow quiz-table-title">{t.title}</div>}
             <table className="table quiz-table">
-              <thead><tr>{item.table.columns.map((c) => <th key={c}>{c}</th>)}</tr></thead>
+              <thead><tr>{t.columns.map((c) => <th key={c}>{c}</th>)}</tr></thead>
               <tbody>
-                {item.table.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}
+                {t.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}
               </tbody>
             </table>
           </div>
-        )}
+        ))}
+        {item.code && <pre className="quiz-code">{item.code}</pre>}
       </div>
       <div className="panel">
         <div className="card panel">

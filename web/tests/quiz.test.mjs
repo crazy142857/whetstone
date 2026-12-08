@@ -40,7 +40,8 @@ for (const q of QUIZZES) {
       assert.ok(rights <= 1, s.id);
       if (rights === 0) assert.ok(q.noneLabel && q.lessons[s.lesson].fair, `${s.id}: no right option needs noneLabel and a fair lesson`);
       if (q.lessons[s.lesson].fair) assert.equal(rights, 0, `${s.id}: a fair-lesson round has nothing wrong`);
-      if (s.table) for (const r of s.table.rows) assert.equal(r.length, s.table.columns.length, s.id);
+      for (const t of s.tables || (s.table ? [s.table] : [])) for (const r of t.rows) assert.equal(r.length, t.columns.length, s.id);
+      if (s.tables) assert.ok(s.tables.every((t) => t.title), `${s.id}: several tables need titles`);
     }
     for (const id of Object.keys(q.lessons)) assert.ok(q.scenarios.some((s) => s.lesson === id), `lesson ${id} unused`);
     const places = new Set(q.scenarios.map(answerOf).filter((a) => a !== NONE_CHOICE));
