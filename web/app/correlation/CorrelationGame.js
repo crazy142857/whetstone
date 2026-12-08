@@ -8,6 +8,7 @@ import { scoreGuess, initialState, summarize, GRADE_LABELS, START_LIVES } from "
 import { explainRound, fmt } from "@/lib/correlation/explain";
 import { randomSeed } from "@/lib/rng";
 import { saveGame, loadGames, bestScore } from "@/lib/client/history";
+import { PRACTICE_KINDS, PRACTICE_ROUNDS, PRACTICE_BLURBS, PRACTICE_SLUG } from "@/lib/correlation/practice";
 
 const clamp = (v) => Math.max(-1, Math.min(1, Math.round(v * 100) / 100));
 
@@ -21,7 +22,45 @@ function Lives({ lives }) {
   );
 }
 
-function Intro({ onStart, challengeSeed, best }) {
+function PracticePicker({ current }) {
+  return (
+    <div className="card">
+      <h3 style={{ fontSize: "1.05rem", marginBottom: 4 }}>{current ? "Practise another" : "Or practise one trap"}</h3>
+      <p className="muted" style={{ margin: "0 0 10px", fontSize: "0.9rem" }}>
+        {PRACTICE_ROUNDS} rounds of one kind, no lives. Doesn't change your best score.
+      </p>
+      <div className="practice-grid">
+        {PRACTICE_KINDS.filter((k) => k !== current).map((k) => (
+          <Link key={k} className="btn practice-pick" href={`/correlation?practice=${k}`}>
+            <strong>{KIND_LABELS[k]}</strong>
+            <span className="faint">{PRACTICE_BLURBS[k]}</span>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Intro({ onStart, challengeSeed, best, practice }) {
+  if (practice) {
+    return (
+      <div className="intro">
+        <div>
+          <div className="eyebrow">Practice · Guess the Correlation+</div>
+          <h1 style={{ fontSize: "2rem", marginTop: 4 }}>{KIND_LABELS[practice]}</h1>
+        </div>
+        <p className="muted" style={{ margin: 0 }}>
+          {PRACTICE_BLURBS[practice]} {PRACTICE_ROUNDS} rounds of just this kind, no lives, and the explanation after each
+          one. Scored like the main game, but saved separately.
+        </p>
+        <div className="actions">
+          <button className="btn btn-primary" onClick={onStart} autoFocus>Start practice</button>
+          <Link className="btn" href="/correlation">Back to the main game</Link>
+        </div>
+        <PracticePicker current={practice} />
+      </div>
+    );
+  }
   return (
     <div className="intro">
       <div>
@@ -51,20 +90,21 @@ function Intro({ onStart, challengeSeed, best }) {
         </button>
         {best > 0 && <span className="faint" style={{ alignSelf: "center" }}>Your best: {best}</span>}
       </div>
+      <PracticePicker />
     </div>
   );
 }
 
-function GameOver({ seed, state, results, onAgain }) {
+function GameOver({ seed, state, results, onAgain, practice }) {
   const sum = summarize(results);
   const [copied, setCopied] = useState(false);
   const games = loadGames();
   const best = bestScore(games);
-  const isBest = state.score >= best && state.score > 0;
+  const isBest = !practice && state.score >= best && state.score > 0;
   const kinds = Object.entries(sum.byKind);
 
   const copyLink = async () => {
-    const url = `${window.location.origin}/correlation?seed=${seed}`;
+    const url = `${window.location.origin}/correlation?seed=${seed}${practice ? `&practice=${practice}` : ""}`;
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -76,7 +116,7 @@ function GameOver({ seed, state, results, onAgain }) {
   return (
     <div className="intro">
       <div>
-        <div className="eyebrow">Game over</div>
+        <div className="eyebrow">{practice ? `Practice over · ${KIND_LABELS[practice]}` : "Game over"}</div>
         <h1 style={{ fontSize: "2.4rem", marginTop: 4 }} className="num">
           {state.score} points
         </h1>
@@ -117,7 +157,7 @@ function GameOver({ seed, state, results, onAgain }) {
   );
 }
 
-export default function CorrelationGame({ challengeSeed }) {
+export default function CorrelationGame({ challengeSeed, practice = null }) {
   const [phase, setPhase] = useState("intro");
   const [seed, setSeed] = useState(challengeSeed);
   const [round, setRound] = useState(null);
@@ -138,15 +178,15 @@ export default function CorrelationGame({ challengeSeed }) {
       setResults([]);
       setLast(null);
       setGuess(0);
-      setRound(makeRound(s, 1));
+      setRound(practice ? makeRound(s, 1, practice) : makeRound(s, 1));
       setPhase("guess");
     },
-    [],
+    [practice],
   );
 
   const start = () => begin(challengeSeed || randomSeed());
   const again = () => {
-    if (challengeSeed) window.history.replaceState(null, "", "/correlation");
+    if (challengeSeed) window.history.replaceState(null, "", practice ? `/correlation?practice=${practice}` : "/correlation");
     begin(randomSeed());
   };
 
@@ -160,9 +200,12 @@ export default function CorrelationGame({ challengeSeed }) {
     setResults(all);
     setLast(res);
     setPhase("reveal");
-    if (out.state.lives <= 0) {
+    const over = practice ? all.length >= PRACTICE_ROUNDS : out.state.lives <= 0;
+    if (over) {
       const sum = summarize(all);
-      saveGame({
+      if (practice) {
+        saveGame({ at: new Date().toISOString(), seed, kind: practice, score: out.state.score, rounds: sum.rounds, avgError: sum.avgError, bullseyes: sum.bullseyes }, PRACTICE_SLUG);
+      } else saveGame({
         at: new Date().toISOString(),
         seed,
         score: out.state.score,
@@ -173,17 +216,19 @@ export default function CorrelationGame({ challengeSeed }) {
         byKind: sum.byKind,
       });
     }
-  }, [phase, round, guess, state, results, seed]);
+  }, [phase, round, guess, state, results, seed, practice]);
+
+  const finished = practice ? results.length >= PRACTICE_ROUNDS : state.lives <= 0;
 
   const next = useCallback(() => {
-    if (state.lives <= 0) {
+    if (finished) {
       setPhase("over");
       return;
     }
-    setRound(makeRound(seed, round.index + 1));
+    setRound(practice ? makeRound(seed, round.index + 1, practice) : makeRound(seed, round.index + 1));
     setGuess(0);
     setPhase("guess");
-  }, [state.lives, seed, round]);
+  }, [finished, seed, round, practice]);
 
   useEffect(() => {
     if (phase === "guess") slider.current?.focus();
@@ -202,8 +247,8 @@ export default function CorrelationGame({ challengeSeed }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [phase, lockIn]);
 
-  if (phase === "intro") return <Intro onStart={start} challengeSeed={challengeSeed} best={best} />;
-  if (phase === "over") return <GameOver seed={seed} state={state} results={results} onAgain={again} />;
+  if (phase === "intro") return <Intro onStart={start} challengeSeed={challengeSeed} best={best} practice={practice} />;
+  if (phase === "over") return <GameOver seed={seed} state={state} results={results} onAgain={again} practice={practice} />;
 
   const revealed = phase === "reveal";
   const ex = revealed ? explainRound(round, last.guess) : null;
@@ -212,8 +257,10 @@ export default function CorrelationGame({ challengeSeed }) {
     <div>
       <div className="hud">
         <span className="score num" data-testid="score">{state.score}</span>
-        <span className="faint">Round {round.index}</span>
-        <Lives lives={state.lives} />
+        <span className="faint">
+          {practice ? `${KIND_LABELS[practice]} practice · round ${round.index} of ${PRACTICE_ROUNDS}` : `Round ${round.index}`}
+        </span>
+        {!practice && <Lives lives={state.lives} />}
         {state.streak > 1 && <span className="pill pill-accent">Streak {state.streak}</span>}
       </div>
       <div className="game">
@@ -263,12 +310,12 @@ export default function CorrelationGame({ challengeSeed }) {
                   <span className="faint">
                     {" "}· off by {last.error.toFixed(2)}
                     {last.multiplier > 1 ? ` · streak ×${last.multiplier.toFixed(1)}` : ""}
-                    {last.lifeLost ? " · life lost" : ""}
-                    {last.lifeWon ? " · life won back" : ""}
+                    {!practice && last.lifeLost ? " · life lost" : ""}
+                    {!practice && last.lifeWon ? " · life won back" : ""}
                   </span>
                 </div>
                 <button ref={nextBtn} className="btn btn-primary" onClick={next}>
-                  {state.lives <= 0 ? "See results" : "Next round"}
+                  {finished ? "See results" : "Next round"}
                 </button>
               </div>
               <div className="card explain">

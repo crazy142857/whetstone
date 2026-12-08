@@ -365,3 +365,8 @@ a.pill { text-decoration: none; }
   @page { size: A4 landscape; margin: 12mm; }
 }
 .hero-links { font-size: 0.95rem; } .hero-links a { font-weight: 600; }
+
+/* Correlation practice */
+.practice-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.practice-pick { flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; font-weight: 500; }
+.practice-pick .faint { font-size: 0.85rem; font-weight: 400; }

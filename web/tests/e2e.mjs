@@ -11,6 +11,13 @@ import { dealInjection, byId as injById, injectedLines } from "../lib/injection/
 import { dealLeak, byId as leakById, sensitiveSpans } from "../lib/leak/score.js";
 import { dealGate, byId as gateById } from "../lib/gatekeeper/score.js";
 import { CHOICE_LABELS } from "../lib/gatekeeper/scenarios.js";
+import { dealSpin, byId as spinById, answerOf as spinAnswer } from "../lib/spin/score.js";
+import { dealCharts, byId as chartById, answerOf as chartAnswer } from "../lib/charts/score.js";
+import { dealHallucination, byId as halById, badLines } from "../lib/hallucination/score.js";
+import { dealInstall, byId as insById } from "../lib/install/score.js";
+import { CHOICE_LABELS as INSTALL_LABELS } from "../lib/install/scenarios.js";
+import { dailyDeck, dateKey } from "../lib/daily.js";
+import { PRACTICE_ROUNDS } from "../lib/correlation/practice.js";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -190,6 +197,108 @@ try {
   await page.getByText("The one fix that works every time").waitFor();
   await page.screenshot({ path: `${SHOTS}/codename-done.png`, fullPage: true });
 
+  // The newer deck games: play each through with the answer key, getting
+  // round 1 wrong on purpose so the "wrong" reveal is on screen too.
+  const playChoice = async (slug, deal, answerOf, over) => {
+    await page.goto(`${BASE}/${slug}?seed=${sseed}`);
+    await page.getByRole("button", { name: "Play the challenge" }).click();
+    let points = 0;
+    for (const [i, id] of deal(sseed).entries()) {
+      const answer = answerOf(id);
+      const pick = i === 0 ? (answer === 0 ? 1 : 0) : answer;
+      if (i === 0) await page.screenshot({ path: `${SHOTS}/${slug}-guess.png`, fullPage: true });
+      await page.locator(`button[data-choice="${pick}"]`).click();
+      await page.getByTestId("verdict").waitFor();
+      points += pick === answer ? 100 : 0;
+      if (i === 0) await page.screenshot({ path: `${SHOTS}/${slug}-reveal.png`, fullPage: true });
+      await page.getByRole("button", { name: /Next round|See results/ }).click();
+    }
+    await page.getByText("Your takeaways").waitFor();
+    assert.ok((await page.locator("h1").textContent()).startsWith(`${points} `), `${slug} score`);
+    assert.equal(points, over);
+  };
+  await playChoice("spin", dealSpin, (id) => spinAnswer(spinById[id]), 700);
+  await playChoice("charts", dealCharts, (id) => chartAnswer(chartById[id]), 700);
+  // A chart crime's reveal shows the honest version beside it.
+  await page.goto(`${BASE}/charts?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  const firstChart = chartById[dealCharts(sseed)[0]];
+  await page.locator(`button[data-choice="${chartAnswer(firstChart)}"]`).click();
+  await page.getByTestId("verdict").waitFor();
+  assert.equal(await page.locator("svg.chart").count(), firstChart.lesson === "fair-chart" ? 1 : 2, "honest chart on reveal");
+
+  await page.goto(`${BASE}/hallucination?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  let halPoints = 0;
+  for (const [i, id] of dealHallucination(sseed).entries()) {
+    const s = halById[id];
+    const bad = badLines(s);
+    if (i === 0) {
+      const good = s.summary.findIndex((l) => !l.bad);
+      await page.getByTestId(`line-${good}`).click();
+      halPoints += bad.length ? 75 : 0;
+    } else halPoints += 100;
+    for (const n of bad) await page.getByTestId(`line-${n}`).click();
+    await page.getByRole("button", { name: /^(It's faithful|Flag \d+ sentences?)$/ }).click();
+    await page.getByTestId("verdict").waitFor();
+    if (i === 0) await page.screenshot({ path: `${SHOTS}/hallucination-reveal.png`, fullPage: true });
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith(`${halPoints} `), "hallucination score");
+
+  await page.goto(`${BASE}/install?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  for (const [i, id] of dealInstall(sseed).entries()) {
+    await page.getByRole("button", { name: INSTALL_LABELS[insById[id].answer], exact: true }).click();
+    await page.getByTestId("verdict").waitFor();
+    assert.equal(await page.getByTestId("answer").textContent(), INSTALL_LABELS[insById[id].answer]);
+    if (i === 0) await page.screenshot({ path: `${SHOTS}/install-reveal.png`, fullPage: true });
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith("800 "), "install score");
+
+  // Daily puzzle: today's deck, in order, counted once; the hub shows it done.
+  await page.goto(`${BASE}/daily`);
+  await page.getByRole("button", { name: "Start" }).click();
+  const today = dailyDeck(dateKey());
+  for (const key of today) {
+    await page.locator(".daily-game").waitFor();
+    const game = key.split(":")[0];
+    const names = { injection: "Spot the Injection", leak: "Leak Check", gatekeeper: "Gatekeeper", hallucination: "Hallucination Hunt", install: "Install or Not", spin: "Stat or Spin", charts: "Chart Crimes" };
+    assert.equal(await page.locator(".daily-game").textContent(), `From ${names[game]}`);
+    const opt = page.locator(".panel .options .btn, .panel .choices .btn");
+    if (await opt.count()) await opt.first().click();
+    else await page.locator(".panel .btn-primary").first().click();
+    await page.getByTestId("verdict").waitFor();
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("days in a row").or(page.getByText("day in a row")).waitFor();
+  await page.screenshot({ path: `${SHOTS}/daily-over.png`, fullPage: true });
+  await page.goto(BASE + "/");
+  await page.getByText(/^Done: \d+ of 500\./).waitFor();
+  await page.goto(`${BASE}/daily`);
+  await page.getByText(/^Done: \d+ of 500\./).waitFor();
+
+  // Correlation practice: ten rounds of one kind, no lives, saved apart.
+  await page.goto(`${BASE}/correlation?practice=simpson&seed=e2e-practice`);
+  await page.getByRole("button", { name: "Start practice" }).click();
+  for (let i = 1; i <= PRACTICE_ROUNDS; i++) {
+    await page.getByLabel("Guess for r").fill(i % 2 ? "1" : "-1");
+    await page.getByRole("button", { name: "Lock in" }).click();
+    assert.equal(await page.locator(".kind-tag").textContent(), "Simpson's paradox");
+    await page.getByRole("button", { name: i === PRACTICE_ROUNDS ? "See results" : "Next round" }).click();
+  }
+  await page.getByText("Practice over · Simpson's paradox").waitFor();
+
+  // Learning paths: the games above complete "Reading data honestly"'s
+  // first two steps and most of the AI path.
+  await page.goto(BASE + "/paths");
+  await page.getByRole("heading", { name: "Train with a goal" }).waitFor();
+  await page.screenshot({ path: `${SHOTS}/paths.png`, fullPage: true });
+  assert.ok((await page.locator(".steps li.done").count()) >= 5, "paths tick off played games");
+
   await page.goto(BASE + "/field-guide");
   await page.getByRole("heading", { name: "Field guide" }).waitFor();
   assert.ok((await page.getByText(/^Met · /).count()) > 0, "field guide shows lessons met");
@@ -216,6 +325,23 @@ try {
   await phone.locator(".bubble.you").waitFor();
   await phone.screenshot({ path: `${SHOTS}/phone-codename.png`, fullPage: true });
   assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: codename");
+  for (const slug of ["paths", "field-guide", "daily"]) {
+    await phone.goto(`${BASE}/${slug}`);
+    await phone.waitForTimeout(300);
+    await phone.screenshot({ path: `${SHOTS}/phone-${slug}.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, `phone scroll: ${slug}`);
+  }
+  for (const slug of ["spin", "charts", "hallucination", "install"]) {
+    await phone.goto(`${BASE}/${slug}?seed=${sseed}`);
+    await phone.getByRole("button", { name: "Play the challenge" }).click();
+    await phone.locator(".panel").first().waitFor();
+    const opt = phone.locator(".panel .options .btn, .panel .choices .btn");
+    if (await opt.count()) await opt.first().click();
+    else await phone.locator(".panel .btn-primary").first().click();
+    await phone.getByTestId("verdict").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-${slug}-reveal.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, `phone scroll: ${slug}`);
+  }
   for (const slug of ["injection", "leak", "gatekeeper"]) {
     await phone.goto(`${BASE}/${slug}?seed=${sseed}`);
     await phone.getByRole("button", { name: "Play the challenge" }).click();
