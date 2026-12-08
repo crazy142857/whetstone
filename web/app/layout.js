@@ -28,6 +28,7 @@ export default function RootLayout({ children }) {
           </Link>
           <nav>
             <Link href="/">Games</Link>
+            <Link href="/paths">Paths</Link>
             <Link href="/field-guide">Field guide</Link>
             <Link href="/stats">My stats</Link>
           </nav>

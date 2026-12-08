@@ -330,3 +330,38 @@ a.pill { text-decoration: none; }
 .today { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 28px; border-color: var(--accent); }
 .today h2 { font-size: 1.2rem; }
 .today p { margin: 4px 0 0; }
+
+/* Learning paths */
+.path { display: flex; flex-direction: column; gap: 10px; }
+.path h2 { font-size: 1.25rem; }
+.path p { margin: 0; }
+.path-bar { display: flex; align-items: center; gap: 10px; }
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.steps li { display: flex; gap: 12px; align-items: flex-start; }
+.steps .tick { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line); display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; color: var(--ink-3); }
+.steps li.done .tick { background: var(--good); border-color: var(--good); color: var(--surface); }
+.steps a { text-decoration: none; font-weight: 600; }
+.steps a:hover { text-decoration: underline; }
+.step-detail { font-size: 0.85rem; }
+
+/* Certificate */
+.cert-page { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.cert-controls { display: flex; flex-direction: column; gap: 8px; }
+.certificate { background: #fffdf7; color: #1b2230; border: 2px solid #d98a12; outline: 6px double #e9dcc2; outline-offset: -14px; border-radius: 6px; padding: 48px 40px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.certificate .eyebrow { color: #7b8597; }
+.cert-brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.1rem; margin-bottom: 18px; }
+.cert-this { margin: 6px 0 0; color: #4a5466; }
+.cert-name { font-size: clamp(1.8rem, 5vw, 2.6rem); font-family: Georgia, "Times New Roman", serif; font-weight: 600; margin: 4px 0; overflow-wrap: anywhere; }
+.cert-path { font-size: 1.4rem; margin: 4px 0; }
+.cert-blurb { max-width: 56ch; color: #4a5466; margin: 6px 0; font-size: 0.95rem; }
+.cert-steps { text-align: left; color: #4a5466; font-size: 0.9rem; margin: 8px 0; }
+.cert-foot { display: flex; gap: 48px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+.cert-note { font-size: 0.75rem; color: #7b8597; margin: 18px 0 0; }
+@media print {
+  .topbar, .footer, .no-print { display: none !important; }
+  body { background: #fff; }
+  .main { padding: 0; max-width: none; }
+  .certificate { border-width: 2px; box-shadow: none; }
+  @page { size: A4 landscape; margin: 12mm; }
+}
+.hero-links { font-size: 0.95rem; } .hero-links a { font-weight: 600; }

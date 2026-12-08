@@ -41,6 +41,9 @@ export default function Hub() {
           Short games for the skills work needs now: reading data honestly and using AI safely. Play a round over
           coffee, learn something from every miss, and challenge the team to beat your score.
         </p>
+        <p className="hero-links">
+          <Link href="/paths">Learning paths</Link> · <Link href="/field-guide">Field guide</Link>
+        </p>
       </section>
       <DailyBanner />
       {SECTIONS.map((s) => (
