@@ -9,6 +9,7 @@ import { HallucinationRound } from "@/app/hallucination/HallucinationGame";
 import { InstallRound } from "@/app/install/InstallGame";
 import { SpinRound } from "@/app/spin/SpinGame";
 import { ChartRound } from "@/app/charts/ChartsGame";
+import { QuizRound } from "@/components/QuizGame";
 import { LESSON_GAMES } from "@/lib/lessons";
 import { dailyDeck, dailyItem, dateKey, parseRoundKey, streak, longestStreak } from "@/lib/daily";
 import { loadGames } from "@/lib/client/history";
@@ -24,7 +25,7 @@ const ROUNDS = {
 };
 
 function DailyRound(props) {
-  const R = ROUNDS[props.item.game];
+  const R = ROUNDS[props.item.game] || QuizRound;
   return (
     <>
       <div className="daily-game faint">From {LESSON_GAMES[props.item.game].name}</div>

@@ -1,18 +1,22 @@
-// Every lesson Whetstone's deck games teach, from both field guides. The
-// two lesson lists share one id space: tests/unit checks that no id is used
-// twice. DeckGame, the field guide and the stats page read from here.
+// Every lesson Whetstone's deck games teach. Lesson ids share one space
+// across all games (tests/data.test.mjs checks no id is used twice).
+// DeckGame, the field guide and the stats page read from here, and the
+// field guide groups games by pillar (lib/games.js).
 
 import { LESSONS as SECURITY_LESSONS, SECURITY_GAMES } from "./security/lessons.js";
 import { DATA_LESSONS, DATA_GAMES } from "./data/lessons.js";
+import { QUIZ_LESSONS, QUIZ_GAMES } from "./quiz/index.js";
+import { PILLARS, pillarOfGame } from "./games.js";
 
-export const ALL_LESSONS = { ...SECURITY_LESSONS, ...DATA_LESSONS };
-export const LESSON_GAMES = { ...SECURITY_GAMES, ...DATA_GAMES };
+export const ALL_LESSONS = { ...SECURITY_LESSONS, ...DATA_LESSONS, ...QUIZ_LESSONS };
+export const LESSON_GAMES = { ...SECURITY_GAMES, ...DATA_GAMES, ...QUIZ_GAMES };
 
-// The field guide's two parts, in order.
-export const GUIDES = [
-  { id: "ai", title: "AI security", games: SECURITY_GAMES, lessons: SECURITY_LESSONS },
-  { id: "data", title: "Reading data", games: DATA_GAMES, lessons: DATA_LESSONS },
-];
+// The field guide's parts: one per pillar that has lessons, in pillar order.
+export const GUIDES = PILLARS.map((p) => ({
+  id: p.id,
+  title: p.title,
+  games: Object.fromEntries(Object.entries(LESSON_GAMES).filter(([slug]) => pillarOfGame(slug) === p.id)),
+})).filter((g) => Object.keys(g.games).length > 0);
 
 export function lessonsOf(game) {
   return Object.entries(ALL_LESSONS)

@@ -10,6 +10,8 @@ import { SCENARIOS as HALLUCINATION } from "./hallucination/scenarios.js";
 import { SCENARIOS as INSTALL } from "./install/scenarios.js";
 import { SCENARIOS as SPIN } from "./spin/scenarios.js";
 import { SCENARIOS as CHARTS } from "./charts/scenarios.js";
+import { QUIZZES } from "./quiz/index.js";
+import { pillarOfGame } from "./games.js";
 
 export const DAILY_ROUNDS = 5;
 
@@ -22,7 +24,9 @@ export const DAILY_POOL = {
   install: INSTALL,
   spin: SPIN,
   charts: CHARTS,
+  ...Object.fromEntries(QUIZZES.map((q) => [q.slug, q.scenarios])),
 };
+const QUIZ_SLUGS = new Set(QUIZZES.map((q) => q.slug));
 
 export const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -38,23 +42,30 @@ export function parseRoundKey(key) {
   return { game: key.slice(0, i), id: key.slice(i + 1) };
 }
 
-// The day's rounds as keys, games in a shuffled order. Two games sit out
-// each day, and the AI and data games are mixed: at least one of each.
+// The day's rounds as keys: five games from five different pillars, one of
+// them always AI security, in a shuffled order.
 export function dailyDeck(date) {
   const rng = makeRng(`daily:${date}`);
-  const games = Object.keys(DAILY_POOL);
-  const isData = (g) => g === "spin" || g === "charts";
-  let picked = rng.shuffle(games).slice(0, DAILY_ROUNDS);
-  for (let tries = 0; tries < 50 && !(picked.some(isData) && picked.some((g) => !isData(g))); tries++) {
-    picked = rng.shuffle(games).slice(0, DAILY_ROUNDS);
+  const games = rng.shuffle(Object.keys(DAILY_POOL));
+  const ai = games.find((g) => pillarOfGame(g) === "ai-security");
+  const picked = [ai];
+  const used = new Set([pillarOfGame(ai)]);
+  for (const g of games) {
+    if (picked.length >= DAILY_ROUNDS) break;
+    if (used.has(pillarOfGame(g))) continue;
+    picked.push(g);
+    used.add(pillarOfGame(g));
   }
-  return picked.map((g) => roundKey(g, rng.pick(DAILY_POOL[g]).id));
+  // Fewer pillars than rounds: fill up with other games.
+  for (const g of games) if (picked.length < DAILY_ROUNDS && !picked.includes(g)) picked.push(g);
+  return rng.shuffle(picked).map((g) => roundKey(g, rng.pick(DAILY_POOL[g]).id));
 }
 
 export function dailyItem(key) {
   const { game, id } = parseRoundKey(key);
   const s = (DAILY_POOL[game] || []).find((x) => x.id === id);
-  return s ? { ...s, id: key, game } : null;
+  if (!s) return null;
+  return QUIZ_SLUGS.has(game) ? { ...s, id: key, game, quiz: game } : { ...s, id: key, game };
 }
 
 function addDays(date, n) {

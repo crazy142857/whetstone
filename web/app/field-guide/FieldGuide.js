@@ -66,7 +66,7 @@ export default function FieldGuide() {
       {GUIDES.map((guide) => (
         <section key={guide.id} id={`part-${guide.id}`} className="guide-part">
           <h2 className="guide-title">{guide.title}</h2>
-          {guide.id === "ai" && <OwaspTable />}
+          {guide.id === "ai-security" && <OwaspTable />}
           {Object.entries(guide.games).map(([slug, game]) => (
             <section key={slug} className="guide-section">
               <div className="row">

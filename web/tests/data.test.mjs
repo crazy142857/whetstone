@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { ALL_LESSONS, LESSON_GAMES, GUIDES, lessonsOf } from "../lib/lessons.js";
 import { LESSONS as SEC } from "../lib/security/lessons.js";
 import { DATA_LESSONS } from "../lib/data/lessons.js";
+import { QUIZZES } from "../lib/quiz/index.js";
 import { ROUNDS_PER_GAME } from "../lib/security/deck.js";
 import { SCENARIOS as SPIN } from "../lib/spin/scenarios.js";
 import { byId as spinById, answerOf, scoreSpin, dealSpin, HOLDS_UP_CHOICE } from "../lib/spin/score.js";
@@ -14,10 +15,10 @@ const SEEDS = Array.from({ length: 50 }, (_, i) => `s${i}`);
 const unique = (list) => new Set(list).size === list.length;
 
 test("lessons: one id space, every lesson's game is listed, every game has a guide", () => {
-  const secIds = Object.keys(SEC);
-  const dataIds = Object.keys(DATA_LESSONS);
-  assert.deepEqual(secIds.filter((id) => dataIds.includes(id)), [], "lesson id used twice");
-  assert.equal(Object.keys(ALL_LESSONS).length, secIds.length + dataIds.length);
+  const lists = [Object.keys(SEC), Object.keys(DATA_LESSONS), ...QUIZZES.map((q) => Object.keys(q.lessons))];
+  const ids = lists.flat();
+  assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), [], "lesson id used twice");
+  assert.equal(Object.keys(ALL_LESSONS).length, ids.length);
   for (const [id, l] of Object.entries(ALL_LESSONS)) {
     assert.ok(LESSON_GAMES[l.game], id);
     assert.ok(l.title && l.summary.length > 40 && l.defend.length > 20, id);

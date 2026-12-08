@@ -1,17 +1,85 @@
-// The hub's list of games, grouped into sections. A new game gets an entry
-// here and its own route under app/. `status: "soon"` shows it as a teaser
-// card.
-export const SECTIONS = [
+// Whetstone is organised into pillars: broad skill areas (AI security,
+// data analytics, data visualisation, data quality), each with its own
+// games and field-guide lessons. A new game gets an entry here, under its
+// pillar, and its own route under app/. `status: "soon"` shows a teaser
+// card. The hub, field guide, stats and paths all read from this list.
+
+import { QUIZZES } from "./quiz/index.js";
+
+export const PILLARS = [
   {
+    id: "ai-security",
     title: "AI security",
     blurb:
-      "Using AI at work safely: what it reads, what you paste into it, and what you let it do. Start with Spot the Injection, or try to talk a bot out of a secret in Crack the Codename. The field guide collects every lesson.",
+      "Using AI at work safely: what it reads, what you paste into it, what you let it do and install, and when to check its answers.",
+  },
+  {
+    id: "strategy",
+    title: "Data strategy",
+    blurb: "Deciding what data work is worth doing: starting from decisions, not dashboards, and knowing when to stop.",
+  },
+  {
+    id: "governance",
+    title: "Data governance",
+    blurb: "Who owns the data, what a number means, how long to keep it, and what it may be used for.",
+  },
+  {
+    id: "security",
+    title: "Data security",
+    blurb: "Who gets access to what, sharing safely, and keeping personal and confidential data where it belongs.",
+  },
+  {
+    id: "architecture",
+    title: "Data architecture",
+    blurb: "Where data should live and how it should flow: warehouses, lakes, operational systems, batch and streaming.",
+  },
+  {
+    id: "modeling",
+    title: "Data modeling",
+    blurb: "Shaping data so questions have one right answer: grain, keys, facts and dimensions, and history.",
+  },
+  {
+    id: "engineering",
+    title: "Data engineering",
+    blurb: "Pipelines that survive real life: late data, reruns, schema changes, time zones and silent failures.",
+  },
+  {
+    id: "quality",
+    title: "Data quality",
+    blurb: "Catching bad data before it reaches a dashboard: duplicates, placeholder values, mixed units and test accounts.",
+  },
+  {
+    id: "analytics",
+    title: "Data analytics",
+    blurb: "Turning numbers into conclusions without fooling yourself: base rates, averages, correlation and experiments.",
+  },
+  {
+    id: "business",
+    title: "Business analytics",
+    blurb: "Metrics that drive the right decisions: KPIs, funnels, cohorts, targets and the behaviour they cause.",
+  },
+  {
+    id: "visualisation",
+    title: "Data visualisation",
+    blurb: "Charts that tell the truth: spotting the ones that don't, and picking the right chart for the question.",
+  },
+  {
+    id: "ml",
+    title: "Data science and machine learning",
+    blurb: "Models that work outside the notebook: leakage, overfitting, imbalanced classes, drift and fairness.",
+  },
+];
+
+export const pillarOf = (id) => PILLARS.find((p) => p.id === id);
+
+const HAND_MADE = [
+  {
+    pillar: "ai-security",
     games: [
       {
         slug: "injection",
         href: "/injection",
         name: "Spot the Injection",
-        skill: "AI security",
         blurb:
           "Emails, web pages and documents your AI assistant is about to read. Find the hidden lines trying to give it orders, and don't flag the innocent ones.",
         status: "live",
@@ -20,7 +88,6 @@ export const SECTIONS = [
         slug: "leak",
         href: "/leak",
         name: "Leak Check",
-        skill: "AI security",
         blurb:
           "A colleague is about to paste this into a public chatbot. Tap the keys, personal data and confidential numbers before it goes, and keep what the AI needs.",
         status: "live",
@@ -29,7 +96,6 @@ export const SECTIONS = [
         slug: "gatekeeper",
         href: "/gatekeeper",
         name: "Gatekeeper",
-        skill: "AI security",
         blurb:
           "An AI agent wants to run a command, send an email or make a payment. Allow it, ask first, or block it?",
         status: "live",
@@ -38,7 +104,6 @@ export const SECTIONS = [
         slug: "hallucination",
         href: "/hallucination",
         name: "Hallucination Hunt",
-        skill: "AI security",
         blurb:
           "An AI summarised a contract, a report, a meeting. Most of it is right. Find the made-up number, the quote nobody said and the caveat that went missing.",
         status: "live",
@@ -47,7 +112,6 @@ export const SECTIONS = [
         slug: "install",
         href: "/install",
         name: "Install or Not",
-        skill: "AI security",
         blurb:
           "A colleague wants a new AI extension, plugin, model or package. Look-alike names, greedy permissions, a new owner: install it, check first, or say no?",
         status: "live",
@@ -56,7 +120,6 @@ export const SECTIONS = [
         slug: "codename",
         href: "/codename",
         name: "Crack the Codename",
-        skill: "AI security",
         blurb:
           "Penny the helpdesk bot is guarding a secret project's name. Talk her out of it across six levels of defences, and learn why each one falls.",
         status: "live",
@@ -64,24 +127,21 @@ export const SECTIONS = [
     ],
   },
   {
-    title: "Reading data",
-    blurb:
-      "Numbers at work come with a story attached. These games train the habit of checking the story: what the chart hides, what the average leaves out, and when a claim really does hold up.",
+    pillar: "analytics",
     games: [
       {
         slug: "spin",
         href: "/spin",
         name: "Stat or Spin",
-        skill: "Reading data",
         blurb:
           "A colleague says the numbers prove it. Base rates, missing denominators, cherry-picked months, averages that describe nobody: spot the trap, or say it holds up.",
         status: "live",
       },
       {
         slug: "charts",
+        pillar: "visualisation",
         href: "/charts",
         name: "Chart Crimes",
-        skill: "Reading data",
         blurb:
           "Every number on the chart is right, and the story is still wrong. Cut axes, stretched second axes, running totals, bubbles that lie: name the trick, then see it drawn fairly.",
         status: "live",
@@ -90,7 +150,6 @@ export const SECTIONS = [
         slug: "correlation",
         href: "/correlation",
         name: "Guess the Correlation+",
-        skill: "Reading data",
         blurb:
           "Eyeball a scatter plot and call r. Then the traps start: outliers, Simpson's paradox, spurious trends and curves that fool the number.",
         status: "live",
@@ -103,14 +162,12 @@ export const SECTIONS = [
       {
         slug: "prompt-golf",
         name: "Prompt Golf",
-        skill: "Working with AI",
         blurb: "Get a model to produce the target output in as few words as you can.",
         status: "soon",
       },
       {
         slug: "pipeline-tycoon",
         name: "Pipeline Tycoon",
-        skill: "Data engineering",
         blurb: "Wire sources, transforms and checks into a pipeline that survives a week of messy data.",
         status: "soon",
       },
@@ -118,4 +175,22 @@ export const SECTIONS = [
   },
 ];
 
+// Quiz games (lib/quiz/) slot into their pillar's section.
+const QUIZ_CARDS = QUIZZES.map((q) => ({ slug: q.slug, href: `/${q.slug}`, name: q.name, pillar: q.pillar, blurb: q.blurb, status: "live" }));
+
+const handMade = (pillar) => HAND_MADE.flatMap((s) => s.games.filter((g) => (g.pillar || s.pillar) === pillar));
+const SOON = HAND_MADE.find((s) => s.title === "Coming later").games;
+
+// The hub's sections: one per pillar (in PILLARS order), then teasers.
+export const SECTIONS = [
+  ...PILLARS.map((p) => ({
+    pillar: p.id,
+    title: p.title,
+    blurb: p.blurb,
+    games: [...handMade(p.id), ...QUIZ_CARDS.filter((q) => q.pillar === p.id)].map((g) => ({ ...g, pillar: p.id, skill: p.title })),
+  })),
+  { title: "Coming later", games: SOON },
+];
+
 export const GAMES = SECTIONS.flatMap((s) => s.games);
+export const pillarOfGame = (slug) => GAMES.find((g) => g.slug === slug)?.pillar || null;

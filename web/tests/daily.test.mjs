@@ -3,6 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { dailyDeck, dailyItem, dateKey, parseRoundKey, roundKey, streak, longestStreak, DAILY_POOL, DAILY_ROUNDS } from "../lib/daily.js";
 import { ALL_LESSONS, LESSON_GAMES } from "../lib/lessons.js";
+import { pillarOfGame } from "../lib/games.js";
 
 const days = (start, n) => Array.from({ length: n }, (_, i) => new Date(Date.UTC(2026, 0, start + i)).toISOString().slice(0, 10));
 
@@ -15,8 +16,10 @@ test("daily: same date, same deck; different dates differ; every round resolves"
     assert.equal(deck.length, DAILY_ROUNDS);
     const games = deck.map((k) => parseRoundKey(k).game);
     assert.equal(new Set(games).size, DAILY_ROUNDS, `${d}: a game twice`);
-    assert.ok(games.some((g) => g === "spin" || g === "charts"), `${d}: no data round`);
-    assert.ok(games.some((g) => g !== "spin" && g !== "charts"), `${d}: no AI round`);
+    const pillars = games.map(pillarOfGame);
+    const pillarCount = new Set(Object.keys(DAILY_POOL).map(pillarOfGame)).size;
+    assert.equal(new Set(pillars).size, Math.min(DAILY_ROUNDS, pillarCount), `${d}: a pillar twice`);
+    assert.ok(pillars.includes("ai-security"), `${d}: no AI security round`);
     for (const k of deck) {
       const item = dailyItem(k);
       assert.ok(item && item.id === k && LESSON_GAMES[item.game] && ALL_LESSONS[item.lesson], k);
@@ -27,7 +30,7 @@ test("daily: same date, same deck; different dates differ; every round resolves"
   // Over a year, every game shows up plenty.
   const counts = {};
   for (const d of all) for (const k of dailyDeck(d)) counts[parseRoundKey(k).game] = (counts[parseRoundKey(k).game] || 0) + 1;
-  for (const g of Object.keys(DAILY_POOL)) assert.ok(counts[g] > 150, `${g}: ${counts[g]}`);
+  for (const g of Object.keys(DAILY_POOL)) assert.ok(counts[g] > 30, `${g}: ${counts[g]}`);
 });
 
 test("daily: round keys round-trip, unknown keys resolve to nothing", () => {

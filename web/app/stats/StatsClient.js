@@ -112,7 +112,10 @@ export default function StatsClient() {
 
   const played = (games) => Object.keys(games).filter((slug) => slug !== "codename" && all[slug].length > 0);
   const security = played(SECURITY_GAMES);
-  const data = played(GUIDES.find((g) => g.id === "data").games);
+  const parts = GUIDES.filter((g) => g.id !== "ai-security")
+    .map((g) => ({ ...g, slugs: played(g.games) }))
+    .filter((g) => g.slugs.length > 0);
+  const data = parts.flatMap((g) => g.slugs);
   const codename = all.codename || [];
   if (all.correlation.length === 0 && security.length === 0 && data.length === 0 && codename.length === 0) {
     return (
@@ -139,12 +142,12 @@ export default function StatsClient() {
           {codename.length > 0 && <CodenameStats games={codename} />}
         </>
       )}
-      {data.length > 0 && (
-        <>
-          <h2 style={{ fontSize: "1.2rem", marginTop: 8 }}>Reading data</h2>
-          {data.map((slug) => <DeckStats key={slug} slug={slug} games={all[slug]} />)}
-        </>
-      )}
+      {parts.map((g) => (
+        <section key={g.id} className="guide-part">
+          <h2 style={{ fontSize: "1.2rem", marginTop: 8 }}>{g.title}</h2>
+          {g.slugs.map((slug) => <DeckStats key={slug} slug={slug} games={all[slug]} />)}
+        </section>
+      ))}
       {all.correlation.length > 0 && <CorrelationStats games={all.correlation} />}
     </div>
   );

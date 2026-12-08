@@ -370,3 +370,15 @@ a.pill { text-decoration: none; }
 .practice-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 .practice-pick { flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; font-weight: 500; }
 .practice-pick .faint { font-size: 0.85rem; font-weight: 400; }
+
+/* Quiz games */
+.situation { margin: 0; font-size: 1.05rem; font-weight: 600; line-height: 1.45; }
+.quiz-table-wrap { overflow-x: auto; }
+.quiz-table { font-size: 0.85rem; white-space: nowrap; }
+.quiz-table td, .quiz-table th { padding: 6px 8px; }
+
+/* Hub pillar chips */
+.pillar-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 28px; }
+.chip { display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 0.9rem; background: var(--surface); }
+.chip:hover { border-color: var(--accent); }
+.hub-section { scroll-margin-top: 16px; }
