@@ -304,3 +304,10 @@ a.pill { text-decoration: none; }
 .owasp p { margin: 10px 0; }
 .owasp .table td { vertical-align: top; font-size: 0.9rem; }
 @media (max-width: 600px) { .owasp .table th:nth-child(2), .owasp .table td:nth-child(2) { display: none; } }
+
+/* Install or Not */
+.listing { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.listing-name { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; overflow-wrap: anywhere; }
+.choice-install:hover { border-color: var(--good); }
+.choice-check:hover { border-color: var(--warn); }
+.choice-refuse:hover { border-color: var(--bad); }

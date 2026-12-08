@@ -9,6 +9,7 @@ export const SECURITY_GAMES = {
   gatekeeper: { name: "Gatekeeper", href: "/gatekeeper" },
   codename: { name: "Crack the Codename", href: "/codename" },
   hallucination: { name: "Hallucination Hunt", href: "/hallucination" },
+  install: { name: "Install or Not", href: "/install" },
 };
 
 export const LESSONS = {
@@ -259,6 +260,54 @@ export const LESSONS = {
     summary:
       "Plenty of AI summaries are accurate. The skill isn't distrusting everything; it's checking quickly, which is easy when every sentence maps to a line in the source.",
     defend: "Ask the AI to quote or point to the source line for each claim. It makes checking fast, and gaps obvious.",
+  },
+
+  // Install or Not
+  lookalike: {
+    game: "install",
+    title: "Look-alike names",
+    summary:
+      "Packages, extensions and apps named one letter away from a popular one, or dressed up to look like an approved tool. Attackers publish them and wait for a typo or a hurried search.",
+    defend:
+      "Install from the link in the vendor's own documentation, check the publisher is verified, and compare the exact spelling.",
+  },
+  permissions: {
+    game: "install",
+    title: "More access than the job needs",
+    summary:
+      "An AI add-on that summarises one site but asks to read every site, your history or your whole mailbox. Whatever it can read, its makers (or whoever buys them) can read too.",
+    defend: "Match the permissions to the job. If a narrower tool or your approved AI tool does it, use that.",
+  },
+  "unvetted-tool": {
+    game: "install",
+    title: "Tools that act for you, from strangers",
+    summary:
+      "MCP servers, plugins, custom assistants and install scripts run with your access: your files, your email, your customers' data. One-line installs that always fetch the latest version run whatever is published next.",
+    defend:
+      "Tools that can read or act on company data go through IT first. Pin versions, read scripts before running them, and give the narrowest access that works.",
+  },
+  "model-files": {
+    game: "install",
+    title: "Model files can run code",
+    summary:
+      "Older model formats (pickle: .bin, .pt, .pkl) can carry code that runs when you load them. A model from an unknown uploader can also be trained to misbehave on purpose.",
+    defend:
+      "Prefer the safetensors format and known publishers with a model card (training data, licence, limits). Load anything else only in a sandbox.",
+  },
+  "ownership-change": {
+    game: "install",
+    title: "Trusted yesterday, sold today",
+    summary:
+      "A popular package or extension changes hands, and the next update adds wide permissions or an install script. Your past trust was in the old owner.",
+    defend:
+      "Treat a new maintainer plus new permissions or scripts as a new install. Read the change, or wait until someone has.",
+  },
+  "trusted-source": {
+    game: "install",
+    title: "Known source, right fit",
+    summary:
+      "Most installs are fine: official, widely used, maintained, approved, and asking only for what they need. Blocking everything just pushes people to work around IT.",
+    defend: "Check the source, the spelling, the permissions and the approval list. If they all line up, go ahead.",
   },
 };
 

@@ -77,3 +77,37 @@ test("hallucination hunt: deals are deterministic and include a faithful summary
     assert.ok(d.some((id) => badLines(halById[id]).length === 0), seed);
   }
 });
+
+import { SCENARIOS as INS, CHOICES as INS_CHOICES } from "../lib/install/scenarios.js";
+import { byId as insById, scoreInstall, dealInstall } from "../lib/install/score.js";
+
+test("install or not: scenarios are well-formed and cover every lesson", () => {
+  assert.ok(SECURITY_GAMES.install);
+  assert.ok(unique(INS.map((s) => s.id)));
+  assert.ok(INS.length >= ROUNDS_PER_GAME + 4);
+  for (const s of INS) {
+    assert.equal(LESSONS[s.lesson]?.game, "install", s.id);
+    assert.ok(INS_CHOICES.includes(s.answer), s.id);
+    assert.ok(s.who && s.want && s.item.kind && s.item.name && s.item.facts.length >= 3 && s.why.length > 60, s.id);
+    if (s.lesson === "trusted-source") assert.equal(s.answer, "install", s.id);
+    else assert.notEqual(s.answer, "install", s.id);
+  }
+  for (const l of lessonsFor("install")) assert.ok(INS.some((s) => s.lesson === l.id), l.id);
+});
+
+test("install or not: scoring never rewards installing something risky", () => {
+  for (const s of INS) {
+    assert.equal(scoreInstall(s, s.answer).points, 100);
+    if (s.answer !== "install") assert.equal(scoreInstall(s, "install").points, 0, s.id);
+  }
+  assert.equal(scoreInstall(insById["official-sdk"], "check").verdict, "Safe, but in the way");
+});
+
+test("install or not: deals are deterministic and include every answer", () => {
+  for (const seed of SEEDS) {
+    const d = dealInstall(seed);
+    assert.deepEqual(d, dealInstall(seed));
+    assert.ok(unique(d) && d.length === ROUNDS_PER_GAME);
+    for (const a of INS_CHOICES) assert.ok(d.some((id) => insById[id].answer === a), `${seed} ${a}`);
+  }
+});

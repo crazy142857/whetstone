@@ -44,6 +44,15 @@ export const SECTIONS = [
         status: "live",
       },
       {
+        slug: "install",
+        href: "/install",
+        name: "Install or Not",
+        skill: "AI security",
+        blurb:
+          "A colleague wants a new AI extension, plugin, model or package. Look-alike names, greedy permissions, a new owner: install it, check first, or say no?",
+        status: "live",
+      },
+      {
         slug: "codename",
         href: "/codename",
         name: "Crack the Codename",

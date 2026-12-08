@@ -51,6 +51,12 @@ export const LESSON_OWASP = {
   "mixed-up": "LLM09",
   overclaim: "LLM09",
   faithful: "LLM09",
+  lookalike: "LLM03",
+  permissions: "LLM03",
+  "unvetted-tool": "LLM03",
+  "model-files": "LLM03",
+  "ownership-change": "LLM03",
+  "trusted-source": "LLM03",
 };
 
 // { LLM01: [lessonId, ...], ... } in list order.
