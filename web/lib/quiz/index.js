@@ -36,8 +36,13 @@ import fixchart from "./games/fixchart.js";
 import threshold from "./games/threshold.js";
 import starschema from "./games/starschema.js";
 import definitions from "./games/definitions.js";
+import drift from "./games/drift.js";
+import profile from "./games/profile.js";
+import gaming from "./games/gaming.js";
+import catalogue from "./games/catalogue.js";
+import sharelinks from "./games/sharelinks.js";
 
-export const QUIZZES = [jailbreak, rollout, realfake, strategy, value, makeitstick, governance, retention, definitions, security, anonymous, breach, architecture, batchstream, slowpricey, modeling, joins, starschema, engineering, orchestrate, schemachange, quality, checks, rootcause, abtest, sqlbugs, business, funnel, unitecon, pickchart, fixchart, ml, leakhunt, threshold];
+export const QUIZZES = [jailbreak, rollout, realfake, strategy, value, makeitstick, governance, retention, definitions, catalogue, security, anonymous, breach, sharelinks, architecture, batchstream, slowpricey, modeling, joins, starschema, engineering, orchestrate, schemachange, quality, checks, rootcause, profile, abtest, sqlbugs, business, funnel, unitecon, gaming, pickchart, fixchart, ml, leakhunt, threshold, drift];
 
 export const QUIZ_BY_SLUG = Object.fromEntries(QUIZZES.map((q) => [q.slug, q]));
 

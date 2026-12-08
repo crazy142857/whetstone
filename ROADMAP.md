@@ -36,7 +36,9 @@
   `tests/joins.test.mjs`), Night Shift, Which Check?, Funnel Fixer, Leak Hunt. A third per pillar: Real or Fake? (AI-made
   phishing and fraud), SQL Bug Hunt, Fix This Chart, Set the Threshold, Fact
   or Dimension?, Definition Duel, Breach Drill, Unit Economics, Slow and
-  Pricey, Schema Change, Root Cause, Make It Stick. Six hands-on games:
+  Pricey, Schema Change, Root Cause, Make It Stick. A fourth for five pillars:
+  Drift Watch (ML), Profile It (quality), Target Gaming (business),
+  Catalogue Detective (governance), Share Link Audit (security). Six hands-on games:
   Pipeline Order (data engineering), Grant It (data security, None/Masked/Read/Edit per dataset), Build the Query (analytics; a tiny SQL engine with SQL's NULL and join
   rules, `tests/query.test.mjs`), Bad Rows (quality; its sums are recomputed in `tests/rows.test.mjs`), Cost
   Dial (ML; cases generated from each scenario's id, best threshold checked
