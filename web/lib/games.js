@@ -154,6 +154,14 @@ const HAND_MADE = [
           "Eyeball a scatter plot and call r. Then the traps start: outliers, Simpson's paradox, spurious trends and curves that fool the number.",
         status: "live",
       },
+      {
+        slug: "build-query",
+        href: "/build-query",
+        name: "Build the Query",
+        blurb:
+          "A small shop's tables and a half-written SQL query. Fill the slots and watch the result change: counts that count the wrong thing, joins that drop or double rows, NULLs that vanish.",
+        status: "live",
+      },
     ],
   },
   {

@@ -13,6 +13,7 @@ import { SCENARIOS as CHARTS } from "./charts/scenarios.js";
 import { SCENARIOS as ROWS } from "./rows/scenarios.js";
 import { SCENARIOS as DIAL } from "./costdial/scenarios.js";
 import { SCENARIOS as REDRAW } from "./redraw/scenarios.js";
+import { SCENARIOS as QUERY } from "./query/scenarios.js";
 import { QUIZZES } from "./quiz/index.js";
 import { pillarOfGame } from "./games.js";
 
@@ -30,6 +31,7 @@ export const DAILY_POOL = {
   "bad-rows": ROWS,
   "cost-dial": DIAL,
   redraw: REDRAW,
+  "build-query": QUERY,
   ...Object.fromEntries(QUIZZES.map((q) => [q.slug, q.scenarios])),
 };
 const QUIZ_SLUGS = new Set(QUIZZES.map((q) => q.slug));

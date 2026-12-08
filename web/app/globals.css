@@ -435,3 +435,4 @@ a.pill { text-decoration: none; }
 .seg { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .seg .btn { padding: 6px 12px; }
 .seg .btn.seg-on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--surface)); font-weight: 600; }
+.code-btn { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; text-align: left; overflow-wrap: anywhere; }

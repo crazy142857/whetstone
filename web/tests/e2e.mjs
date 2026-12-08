@@ -16,6 +16,7 @@ import { dealCharts, byId as chartById, answerOf as chartAnswer } from "../lib/c
 import { dealHallucination, byId as halById, badLines } from "../lib/hallucination/score.js";
 import { dealRows, byId as rowsById, badRows } from "../lib/rows/score.js";
 import { dealDial, byId as dialById, costCurve } from "../lib/costdial/engine.js";
+import { dealQuery, byId as queryById, startChoices as queryStart } from "../lib/query/score.js";
 import { dealRedraw, byId as redrawById, rightChoices, startChoices, scoreRedraw } from "../lib/redraw/engine.js";
 import { dealInstall, byId as insById } from "../lib/install/score.js";
 import { CHOICE_LABELS as INSTALL_LABELS } from "../lib/install/scenarios.js";
@@ -322,6 +323,27 @@ try {
   await page.getByText("Your takeaways").waitFor();
   assert.ok((await page.locator("h1").textContent()).startsWith(`${redrawPoints} `), "redraw score");
 
+  // Build the Query: round 1 submits the starting query (wrong), the rest
+  // the answer; the live result must match the engine's.
+  await page.goto(`${BASE}/build-query?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  let queryPoints = 0;
+  for (const [i, id] of dealQuery(sseed).entries()) {
+    const s = queryById[id];
+    const ch = i === 0 ? queryStart(s) : s.answer;
+    for (const [si, oi] of ch.entries()) await page.getByTestId(`slot-${si}-${oi}`).click();
+    const rows = await page.getByTestId("result").locator("tbody tr").count();
+    const { resultFor } = await import("../lib/query/score.js");
+    assert.equal(rows, resultFor(s, ch).rows.length, `${id}: live result rows`);
+    await page.getByRole("button", { name: "That's the answer" }).click();
+    await page.getByTestId("verdict").waitFor();
+    queryPoints += i === 0 ? 0 : 100;
+    if (i === 1) await page.screenshot({ path: `${SHOTS}/build-query-reveal.png`, fullPage: true });
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith(`${queryPoints} `), "build the query score");
+
   await page.goto(`${BASE}/install?seed=${sseed}`);
   await page.getByRole("button", { name: "Play the challenge" }).click();
   for (const [i, id] of dealInstall(sseed).entries()) {
@@ -439,6 +461,11 @@ try {
     await phone.getByTestId("verdict").waitFor();
     await phone.screenshot({ path: `${SHOTS}/phone-redraw-reveal.png`, fullPage: true });
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: redraw");
+    await phone.goto(`${BASE}/build-query?seed=${sseed}`);
+    await phone.getByRole("button", { name: "Play the challenge" }).click();
+    await phone.getByTestId("sql").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-build-query.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: build-query");
   }
   for (const slug of ["injection", "leak", "gatekeeper"]) {
     await phone.goto(`${BASE}/${slug}?seed=${sseed}`);

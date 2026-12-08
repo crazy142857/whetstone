@@ -45,7 +45,10 @@ separate app and repo; don't share code between them. Original games only.
   generated from the scenario's *id*, never a seed, so the chart is the
   same everywhere; the cost stays hidden until the player locks in) and
   Redraw It (`lib/redraw/`, each control's options are patches onto a
-  `components/Chart.js` spec; "either is fine" controls aren't scored).
+  `components/Chart.js` spec; "either is fine" controls aren't scored) and
+  Build the Query (`lib/query/`: a tiny SQL engine, `runQuery`, that keeps
+  SQL's NULL, join and COUNT rules; a round is right when its result
+  matches the answer's, so equivalent queries count).
   Their lessons are merged into `ALL_LESSONS` in `lib/lessons.js`, and
   each is in the daily pool (`lib/daily.js` plus `DailyGame`'s ROUNDS).
 - **Seeded games share `lib/rng.js`.** Guess the Correlation+ is seeded: the same

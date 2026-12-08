@@ -36,8 +36,9 @@
   `tests/joins.test.mjs`), Night Shift, Which Check?, Funnel Fixer, Leak Hunt. A third per pillar: Real or Fake? (AI-made
   phishing and fraud), SQL Bug Hunt, Fix This Chart, Set the Threshold, Fact
   or Dimension?, Definition Duel, Breach Drill, Unit Economics, Slow and
-  Pricey, Schema Change, Root Cause, Make It Stick. Three hands-on games:
-  Bad Rows (quality; its sums are recomputed in `tests/rows.test.mjs`), Cost
+  Pricey, Schema Change, Root Cause, Make It Stick. Four hands-on games:
+  Build the Query (analytics; a tiny SQL engine with SQL's NULL and join
+  rules, `tests/query.test.mjs`), Bad Rows (quality; its sums are recomputed in `tests/rows.test.mjs`), Cost
   Dial (ML; cases generated from each scenario's id, best threshold checked
   against each lesson in `tests/costdial.test.mjs`) and Redraw It
   (visualisation; every combination of settings is drawn in
@@ -52,7 +53,7 @@
 - **Grow each pillar to several games.** The quiz engine makes a new
   scenario game one file; candidates per pillar are on the ideas page
   (Claude artifact "Whetstone: ideas to expand it"). Hands-on formats beat
-  multiple choice where they fit: write-the-SQL (analytics), drag-to-model
+  multiple choice where they fit: free-typed SQL with sql.js (analytics), drag-to-model
   a star schema (modeling), a pipeline you wire and stress (engineering).
 - **Team leaderboard and synced stats.** Needs identity and storage: read
   the player from Cloudflare Access's `Cf-Access-Authenticated-User-Email`

@@ -9,15 +9,17 @@ import { QUIZ_LESSONS, QUIZ_GAMES } from "./quiz/index.js";
 import { ROW_LESSONS } from "./rows/scenarios.js";
 import { DIAL_LESSONS } from "./costdial/scenarios.js";
 import { REDRAW_LESSONS } from "./redraw/scenarios.js";
+import { QUERY_LESSONS } from "./query/scenarios.js";
 
 const ROW_GAMES = {
   "bad-rows": { name: "Bad Rows", href: "/bad-rows" },
   "cost-dial": { name: "Cost Dial", href: "/cost-dial" },
   redraw: { name: "Redraw It", href: "/redraw" },
+  "build-query": { name: "Build the Query", href: "/build-query" },
 };
 import { PILLARS, pillarOfGame } from "./games.js";
 
-export const ALL_LESSONS = { ...SECURITY_LESSONS, ...DATA_LESSONS, ...QUIZ_LESSONS, ...ROW_LESSONS, ...DIAL_LESSONS, ...REDRAW_LESSONS };
+export const ALL_LESSONS = { ...SECURITY_LESSONS, ...DATA_LESSONS, ...QUIZ_LESSONS, ...ROW_LESSONS, ...DIAL_LESSONS, ...REDRAW_LESSONS, ...QUERY_LESSONS };
 export const LESSON_GAMES = { ...SECURITY_GAMES, ...DATA_GAMES, ...QUIZ_GAMES, ...ROW_GAMES };
 
 // The field guide's parts: one per pillar that has lessons, in pillar order.
