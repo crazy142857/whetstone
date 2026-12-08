@@ -22,8 +22,10 @@ import retention from "./games/retention.js";
 import checks from "./games/checks.js";
 import orchestrate from "./games/orchestrate.js";
 import value from "./games/value.js";
+import jailbreak from "./games/jailbreak.js";
+import rollout from "./games/rollout.js";
 
-export const QUIZZES = [strategy, value, governance, retention, security, anonymous, architecture, batchstream, modeling, joins, engineering, orchestrate, quality, checks, abtest, business, funnel, pickchart, ml, leakhunt];
+export const QUIZZES = [jailbreak, rollout, strategy, value, governance, retention, security, anonymous, architecture, batchstream, modeling, joins, engineering, orchestrate, quality, checks, abtest, business, funnel, pickchart, ml, leakhunt];
 
 export const QUIZ_BY_SLUG = Object.fromEntries(QUIZZES.map((q) => [q.slug, q]));
 

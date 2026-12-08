@@ -3,6 +3,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { LESSONS, SECURITY_GAMES, lessonsFor } from "../lib/security/lessons.js";
 import { OWASP_RISKS, LESSON_OWASP, coverage } from "../lib/security/owasp.js";
+import { ALL_LESSONS } from "../lib/lessons.js";
+import { QUIZZES } from "../lib/quiz/index.js";
 import { ROUNDS_PER_GAME } from "../lib/security/deck.js";
 import { SCENARIOS as HAL } from "../lib/hallucination/scenarios.js";
 import { byId as halById, badLines, scoreSummary, dealHallucination } from "../lib/hallucination/score.js";
@@ -14,9 +16,12 @@ test("owasp: every AI security lesson maps to a real risk, and nothing else is m
   const ids = new Set(OWASP_RISKS.map((r) => r.id));
   assert.equal(ids.size, 10);
   for (const id of Object.keys(LESSONS)) assert.ok(ids.has(LESSON_OWASP[id]), `${id} has no OWASP risk`);
-  for (const id of Object.keys(LESSON_OWASP)) assert.ok(LESSONS[id], `${id} is mapped but isn't a lesson`);
-  const cov = coverage();
-  assert.ok(cov.LLM01.length > 0 && cov.LLM09.length > 0);
+  for (const q of QUIZZES.filter((x) => x.pillar === "ai-security")) {
+    for (const id of Object.keys(q.lessons)) assert.ok(ids.has(LESSON_OWASP[id]), `${q.slug}: ${id} has no OWASP risk`);
+  }
+  for (const id of Object.keys(LESSON_OWASP)) assert.ok(ALL_LESSONS[id], `${id} is mapped but isn't a lesson`);
+  // Every one of the ten risks is taught somewhere.
+  for (const [risk, lessons] of Object.entries(coverage())) assert.ok(lessons.length > 0, `${risk} has no lesson`);
 });
 
 test("hallucination hunt: scenarios are well-formed and cover every lesson", () => {

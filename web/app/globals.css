@@ -372,7 +372,7 @@ a.pill { text-decoration: none; }
 .practice-pick .faint { font-size: 0.85rem; font-weight: 400; }
 
 /* Quiz games */
-.situation { margin: 0; font-size: 1.05rem; font-weight: 600; line-height: 1.45; }
+.situation { margin: 0; font-size: 1.05rem; font-weight: 600; line-height: 1.45; white-space: pre-line; }
 .quiz-table-wrap { overflow-x: auto; }
 .quiz-table { font-size: 0.85rem; white-space: nowrap; }
 .quiz-table td, .quiz-table th { padding: 6px 8px; }

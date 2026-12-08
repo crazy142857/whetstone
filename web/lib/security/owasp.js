@@ -57,6 +57,19 @@ export const LESSON_OWASP = {
   "model-files": "LLM03",
   "ownership-change": "LLM03",
   "trusted-source": "LLM03",
+  // Quiz games in the AI security pillar (lib/quiz/games/).
+  "role-play": "LLM01",
+  "fiction-wrapper": "LLM01",
+  "authority-claim": "LLM01",
+  "split-request": "LLM01",
+  "encoding-trick": "LLM01",
+  "honest-ask": "LLM01",
+  "rag-access": "LLM08",
+  "poisoned-docs": "LLM04",
+  "output-as-code": "LLM05",
+  "approve-actions": "LLM06",
+  "spend-caps": "LLM10",
+  "secrets-in-instructions": "LLM07",
 };
 
 // { LLM01: [lessonId, ...], ... } in list order.
