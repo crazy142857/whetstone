@@ -16,8 +16,10 @@ import ml from "./games/ml.js";
 import joins from "./games/joins.js";
 import leakhunt from "./games/leakhunt.js";
 import funnel from "./games/funnel.js";
+import unitecon from "./games/unitecon.js";
 import batchstream from "./games/batchstream.js";
 import anonymous from "./games/anonymous.js";
+import breach from "./games/breach.js";
 import retention from "./games/retention.js";
 import checks from "./games/checks.js";
 import orchestrate from "./games/orchestrate.js";
@@ -31,7 +33,7 @@ import threshold from "./games/threshold.js";
 import starschema from "./games/starschema.js";
 import definitions from "./games/definitions.js";
 
-export const QUIZZES = [jailbreak, rollout, realfake, strategy, value, governance, retention, definitions, security, anonymous, architecture, batchstream, modeling, joins, starschema, engineering, orchestrate, quality, checks, abtest, sqlbugs, business, funnel, pickchart, fixchart, ml, leakhunt, threshold];
+export const QUIZZES = [jailbreak, rollout, realfake, strategy, value, governance, retention, definitions, security, anonymous, breach, architecture, batchstream, modeling, joins, starschema, engineering, orchestrate, quality, checks, abtest, sqlbugs, business, funnel, unitecon, pickchart, fixchart, ml, leakhunt, threshold];
 
 export const QUIZ_BY_SLUG = Object.fromEntries(QUIZZES.map((q) => [q.slug, q]));
 
