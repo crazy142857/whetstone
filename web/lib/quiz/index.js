@@ -28,8 +28,10 @@ import realfake from "./games/realfake.js";
 import sqlbugs from "./games/sqlbugs.js";
 import fixchart from "./games/fixchart.js";
 import threshold from "./games/threshold.js";
+import starschema from "./games/starschema.js";
+import definitions from "./games/definitions.js";
 
-export const QUIZZES = [jailbreak, rollout, realfake, strategy, value, governance, retention, security, anonymous, architecture, batchstream, modeling, joins, engineering, orchestrate, quality, checks, abtest, sqlbugs, business, funnel, pickchart, fixchart, ml, leakhunt, threshold];
+export const QUIZZES = [jailbreak, rollout, realfake, strategy, value, governance, retention, definitions, security, anonymous, architecture, batchstream, modeling, joins, starschema, engineering, orchestrate, quality, checks, abtest, sqlbugs, business, funnel, pickchart, fixchart, ml, leakhunt, threshold];
 
 export const QUIZ_BY_SLUG = Object.fromEntries(QUIZZES.map((q) => [q.slug, q]));
 
