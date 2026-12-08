@@ -24,8 +24,12 @@ import orchestrate from "./games/orchestrate.js";
 import value from "./games/value.js";
 import jailbreak from "./games/jailbreak.js";
 import rollout from "./games/rollout.js";
+import realfake from "./games/realfake.js";
+import sqlbugs from "./games/sqlbugs.js";
+import fixchart from "./games/fixchart.js";
+import threshold from "./games/threshold.js";
 
-export const QUIZZES = [jailbreak, rollout, strategy, value, governance, retention, security, anonymous, architecture, batchstream, modeling, joins, engineering, orchestrate, quality, checks, abtest, business, funnel, pickchart, ml, leakhunt];
+export const QUIZZES = [jailbreak, rollout, realfake, strategy, value, governance, retention, security, anonymous, architecture, batchstream, modeling, joins, engineering, orchestrate, quality, checks, abtest, sqlbugs, business, funnel, pickchart, fixchart, ml, leakhunt, threshold];
 
 export const QUIZ_BY_SLUG = Object.fromEntries(QUIZZES.map((q) => [q.slug, q]));
 

@@ -72,6 +72,12 @@ export const LESSON_OWASP = {
   "secrets-in-instructions": "LLM07",
 };
 
+// AI security lessons about people being fooled by AI-made content (fraud,
+// deepfakes) rather than about an AI app's own weaknesses, so outside the
+// OWASP list on purpose. tests/ai.test.mjs requires every AI lesson to be
+// mapped above or listed here.
+export const BEYOND_OWASP = new Set(["check-another-way", "pressure-signs", "deepfake-call", "lookalike-sender", "genuine-request"]);
+
 // { LLM01: [lessonId, ...], ... } in list order.
 export function coverage() {
   const out = Object.fromEntries(OWASP_RISKS.map((r) => [r.id, []]));
