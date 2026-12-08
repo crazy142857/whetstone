@@ -5,7 +5,7 @@ import DeckGame, { LessonCard, RoundResult } from "@/components/DeckGame";
 import { LESSONS } from "@/lib/security/lessons";
 import { byId, dealLeak, parsePrompt, saferText, scoreLeak, tokenize } from "@/lib/leak/score";
 
-function Round({ item, onScored, onNext, isLast }) {
+export function LeakRound({ item, onScored, onNext, isLast }) {
   const tokens = useMemo(() => tokenize(item.text), [item]);
   const [flagged, setFlagged] = useState(() => new Set());
   const [result, setResult] = useState(null);
@@ -146,7 +146,7 @@ export default function LeakGame({ challengeSeed }) {
       intro={intro}
       deal={dealLeak}
       getItem={getItem}
-      Round={Round}
+      Round={LeakRound}
       challengeSeed={challengeSeed}
     />
   );

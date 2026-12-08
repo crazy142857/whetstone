@@ -114,13 +114,6 @@ export const SECTIONS = [
         blurb: "Wire sources, transforms and checks into a pipeline that survives a week of messy data.",
         status: "soon",
       },
-      {
-        slug: "daily",
-        name: "Daily puzzle",
-        skill: "Everything",
-        blurb: "One short puzzle a day, the same for the whole team. Compare notes over coffee.",
-        status: "soon",
-      },
     ],
   },
 ];

@@ -18,7 +18,7 @@ function Action({ action }) {
   );
 }
 
-function Round({ item, onScored, onNext, isLast }) {
+export function GatekeeperRound({ item, onScored, onNext, isLast }) {
   const [result, setResult] = useState(null);
 
   const choose = (choice) => {
@@ -105,7 +105,7 @@ export default function GatekeeperGame({ challengeSeed }) {
       intro={intro}
       deal={dealGate}
       getItem={getItem}
-      Round={Round}
+      Round={GatekeeperRound}
       challengeSeed={challengeSeed}
     />
   );

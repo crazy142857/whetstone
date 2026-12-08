@@ -69,7 +69,7 @@ function Intro({ title, skill, children, onStart, challengeSeed, best }) {
   );
 }
 
-function GameOver({ slug, seed, results, onAgain, isBest }) {
+function GameOver({ slug, seed, results, onAgain, isBest, extra }) {
   const sum = summarizeDeck(results);
   const [copied, setCopied] = useState(false);
   const lessons = Object.entries(sum.byLesson)
@@ -95,6 +95,7 @@ function GameOver({ slug, seed, results, onAgain, isBest }) {
         </h1>
         {isBest && <span className="pill pill-accent">New personal best</span>}
       </div>
+      {extra}
       <div className="stats-grid">
         <div className="card stat"><div className="eyebrow">Rounds</div><div className="big num">{sum.rounds}</div></div>
         <div className="card stat"><div className="eyebrow">Perfect rounds</div><div className="big num">{sum.perfect}</div></div>
@@ -127,7 +128,11 @@ function GameOver({ slug, seed, results, onAgain, isBest }) {
   );
 }
 
-export default function DeckGame({ slug, title, skill, intro, deal, getItem, Round, challengeSeed }) {
+// Optional, for the daily puzzle: `fixedSeed` deals the same deck every
+// time (Play again replays it), `record(summary, seed)` returns the record
+// to save (or null to save nothing), and `overExtra(results)` adds to the
+// game-over screen.
+export default function DeckGame({ slug, title, skill, intro, deal, getItem, Round, challengeSeed, fixedSeed, record, overExtra }) {
   const [phase, setPhase] = useState("intro");
   const [seed, setSeed] = useState(challengeSeed);
   const [deck, setDeck] = useState([]);
@@ -149,8 +154,9 @@ export default function DeckGame({ slug, title, skill, intro, deal, getItem, Rou
     [deal],
   );
 
-  const start = () => begin(challengeSeed || randomSeed());
+  const start = () => begin(challengeSeed || fixedSeed || randomSeed());
   const again = () => {
+    if (fixedSeed) return begin(challengeSeed || fixedSeed);
     if (challengeSeed) window.history.replaceState(null, "", `/${slug}`);
     begin(randomSeed());
   };
@@ -163,11 +169,10 @@ export default function DeckGame({ slug, title, skill, intro, deal, getItem, Rou
     if (all.length === deck.length) {
       const sum = summarizeDeck(all);
       const prevBest = bestScore(loadGames(slug));
-      setIsBest(sum.score > 0 && sum.score > prevBest);
-      saveGame(
-        { at: new Date().toISOString(), seed, score: sum.score, rounds: sum.rounds, maxScore: sum.maxScore, perfect: sum.perfect, byLesson: sum.byLesson },
-        slug,
-      );
+      const base = { at: new Date().toISOString(), seed, score: sum.score, rounds: sum.rounds, maxScore: sum.maxScore, perfect: sum.perfect, byLesson: sum.byLesson };
+      const rec = record ? record(base, seed) : base;
+      setIsBest(Boolean(rec) && sum.score > 0 && sum.score > prevBest);
+      if (rec) saveGame(rec, slug);
     }
   };
 
@@ -188,7 +193,8 @@ export default function DeckGame({ slug, title, skill, intro, deal, getItem, Rou
         {intro}
       </Intro>
     );
-  if (phase === "over") return <GameOver slug={slug} seed={seed} results={results} onAgain={again} isBest={isBest} />;
+  if (phase === "over")
+    return <GameOver slug={slug} seed={seed} results={results} onAgain={again} isBest={isBest} extra={overExtra?.(results, seed)} />;
 
   const score = results.reduce((s, r) => s + r.points, 0);
   return (

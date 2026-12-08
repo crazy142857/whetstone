@@ -322,3 +322,11 @@ a.pill { text-decoration: none; }
 .chart-x { fill: var(--ink-2); font-size: 14px; }
 .chart-value { fill: var(--ink); font-size: 14px; font-weight: 700; }
 .chart-card.honest { border-color: var(--good); }
+
+/* Daily puzzle */
+.daily-game { font-size: 0.85rem; margin: -4px 0 8px; }
+.daily-list { margin: 0; padding-left: 20px; }
+.daily-streak strong { font-size: 1.2rem; }
+.today { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 28px; border-color: var(--accent); }
+.today h2 { font-size: 1.2rem; }
+.today p { margin: 4px 0 0; }

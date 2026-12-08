@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SECTIONS } from "@/lib/games";
 import BestScore from "@/components/BestScore";
+import DailyBanner from "@/components/DailyBanner";
 
 function GameCard({ g }) {
   if (g.status !== "live") {
@@ -41,6 +42,7 @@ export default function Hub() {
           coffee, learn something from every miss, and challenge the team to beat your score.
         </p>
       </section>
+      <DailyBanner />
       {SECTIONS.map((s) => (
         <section key={s.title} className="hub-section">
           <div className="section-head">
