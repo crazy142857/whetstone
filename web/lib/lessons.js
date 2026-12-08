@@ -11,6 +11,7 @@ import { DIAL_LESSONS } from "./costdial/scenarios.js";
 import { REDRAW_LESSONS } from "./redraw/scenarios.js";
 import { QUERY_LESSONS } from "./query/scenarios.js";
 import { GRANT_LESSONS } from "./grant/scenarios.js";
+import { ORDER_LESSONS } from "./order/scenarios.js";
 
 const ROW_GAMES = {
   "bad-rows": { name: "Bad Rows", href: "/bad-rows" },
@@ -18,10 +19,11 @@ const ROW_GAMES = {
   redraw: { name: "Redraw It", href: "/redraw" },
   "build-query": { name: "Build the Query", href: "/build-query" },
   grant: { name: "Grant It", href: "/grant" },
+  "pipeline-order": { name: "Pipeline Order", href: "/pipeline-order" },
 };
 import { PILLARS, pillarOfGame } from "./games.js";
 
-export const ALL_LESSONS = { ...SECURITY_LESSONS, ...DATA_LESSONS, ...QUIZ_LESSONS, ...ROW_LESSONS, ...DIAL_LESSONS, ...REDRAW_LESSONS, ...QUERY_LESSONS, ...GRANT_LESSONS };
+export const ALL_LESSONS = { ...SECURITY_LESSONS, ...DATA_LESSONS, ...QUIZ_LESSONS, ...ROW_LESSONS, ...DIAL_LESSONS, ...REDRAW_LESSONS, ...QUERY_LESSONS, ...GRANT_LESSONS, ...ORDER_LESSONS };
 export const LESSON_GAMES = { ...SECURITY_GAMES, ...DATA_GAMES, ...QUIZ_GAMES, ...ROW_GAMES };
 
 // The field guide's parts: one per pillar that has lessons, in pillar order.

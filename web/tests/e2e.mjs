@@ -18,6 +18,7 @@ import { dealRows, byId as rowsById, badRows } from "../lib/rows/score.js";
 import { dealDial, byId as dialById, costCurve } from "../lib/costdial/engine.js";
 import { dealQuery, byId as queryById, startChoices as queryStart } from "../lib/query/score.js";
 import { dealGrant, byId as grantById, rightLevels, startLevels } from "../lib/grant/score.js";
+import { dealOrder, byId as orderById } from "../lib/order/score.js";
 import { dealRedraw, byId as redrawById, rightChoices, startChoices, scoreRedraw } from "../lib/redraw/engine.js";
 import { dealInstall, byId as insById } from "../lib/install/score.js";
 import { CHOICE_LABELS as INSTALL_LABELS } from "../lib/install/scenarios.js";
@@ -363,6 +364,37 @@ try {
   await page.getByText("Your takeaways").waitFor();
   assert.ok((await page.locator("h1").textContent()).startsWith(`${grantPoints} `), "grant score");
 
+  // Pipeline Order: round 1 runs the shuffled order, the rest are moved
+  // into the steps' listed (safe) order with the arrow buttons.
+  await page.goto(`${BASE}/pipeline-order?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  let orderPoints = 0;
+  const { scoreOrder } = await import("../lib/order/score.js");
+  for (const [i, id] of dealOrder(sseed).entries()) {
+    const s = orderById[id];
+    const target = s.steps.map((x) => x.id);
+    if (i > 0) {
+      // Selection sort with "move up" clicks.
+      for (let k = 0; k < target.length; k++) {
+        let cur = await page.locator(".order-step").evaluateAll((els) => els.map((e) => e.dataset.step));
+        let at = cur.indexOf(target[k]);
+        while (at > k) {
+          await page.locator(".order-step").nth(at).getByRole("button", { name: /^Move up/ }).click();
+          at -= 1;
+        }
+      }
+      const now = await page.locator(".order-step").evaluateAll((els) => els.map((e) => e.dataset.step));
+      assert.deepEqual(now, target, `${id}: reordered`);
+    }
+    await page.getByRole("button", { name: "Run it in this order" }).click();
+    await page.getByTestId("verdict").waitFor();
+    orderPoints += scoreOrder(s, i === 0 ? s.start : target).points;
+    if (i === 0) await page.screenshot({ path: `${SHOTS}/pipeline-order-reveal.png`, fullPage: true });
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith(`${orderPoints} `), "pipeline order score");
+
   await page.goto(`${BASE}/install?seed=${sseed}`);
   await page.getByRole("button", { name: "Play the challenge" }).click();
   for (const [i, id] of dealInstall(sseed).entries()) {
@@ -491,6 +523,12 @@ try {
     await phone.getByTestId("verdict").waitFor();
     await phone.screenshot({ path: `${SHOTS}/phone-grant-reveal.png`, fullPage: true });
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: grant");
+    await phone.goto(`${BASE}/pipeline-order?seed=${sseed}`);
+    await phone.getByRole("button", { name: "Play the challenge" }).click();
+    await phone.getByRole("button", { name: "Run it in this order" }).click();
+    await phone.getByTestId("verdict").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-pipeline-order-reveal.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: pipeline-order");
   }
   for (const slug of ["injection", "leak", "gatekeeper"]) {
     await phone.goto(`${BASE}/${slug}?seed=${sseed}`);

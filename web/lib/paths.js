@@ -52,6 +52,7 @@ export const PATHS = [
       { game: "build-query", kind: "score", min: 400, goal: "Score 400 or more in Build the Query" },
       { game: "grain", kind: "score", min: 600, goal: "Score 600 or more in Mind the Grain" },
       { game: "pipeline", kind: "score", min: 600, goal: "Score 600 or more in Pipeline Rescue" },
+      { game: "pipeline-order", kind: "score", min: 450, goal: "Score 450 or more in Pipeline Order" },
       { game: "blueprint", kind: "score", min: 600, goal: "Score 600 or more in Blueprint" },
     ],
   },

@@ -165,6 +165,19 @@ const HAND_MADE = [
     ],
   },
   {
+    pillar: "engineering",
+    games: [
+      {
+        slug: "pipeline-order",
+        href: "/pipeline-order",
+        name: "Pipeline Order",
+        blurb:
+          "A nightly load, a backfill, a table rebuild: the steps are shuffled. Put them in an order that can't double-count, put sales on the wrong day or show a half-built table.",
+        status: "live",
+      },
+    ],
+  },
+  {
     pillar: "security",
     games: [
       {

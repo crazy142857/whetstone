@@ -50,7 +50,10 @@ separate app and repo; don't share code between them. Original games only.
   SQL's NULL, join and COUNT rules; a round is right when its result
   matches the answer's, so equivalent queries count) and Grant It
   (`lib/grant/`: set each dataset to None/Masked/Read/Edit; scored per
-  item, and some items need *more* access than they start with).
+  item, and some items need *more* access than they start with) and
+  Pipeline Order (`lib/order/`: arrange steps with arrows; scored by the
+  share of "a before b" rules kept, and the steps as listed in the file
+  must be a safe order, which the test checks).
   Their lessons are merged into `ALL_LESSONS` in `lib/lessons.js`, and
   each is in the daily pool (`lib/daily.js` plus `DailyGame`'s ROUNDS).
 - **Seeded games share `lib/rng.js`.** Guess the Correlation+ is seeded: the same
