@@ -30,7 +30,10 @@
   Mind the Grain (modeling), Pipeline Rescue (engineering), Dirty Data
   (quality), A/B Test Judge (analytics), KPI Check (business analytics),
   Pick the Chart (visualisation), Too Good to Be True (ML), Worth
-  Building? (strategy). The field guide maps AI lessons to the OWASP Top
+  Building? (strategy). Then a second game per data pillar: Show the
+  Value, Keep or Delete?, Anonymous Enough?, Batch or Stream?, Join
+  Explosion (its row counts are checked by running each join in
+  `tests/joins.test.mjs`), Night Shift, Which Check?, Funnel Fixer, Leak Hunt. The field guide maps AI lessons to the OWASP Top
   10 for LLM apps. Daily puzzle (five rounds from five pillars, streaks),
   learning paths with a printable certificate, correlation practice mode.
 

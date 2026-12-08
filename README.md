@@ -25,10 +25,13 @@ plus AI and analytics: AI security, data strategy, governance, security,
 architecture, modeling, engineering, quality, analytics, business
 analytics, visualisation, and data science and machine learning. Each
 pillar has its own games and field-guide lessons. v0.4.0 added Stat or
-Spin, Chart Crimes, Hallucination Hunt and Install or Not, plus eleven
-scenario games on a shared quiz engine (Who Decides?, Access Granted?,
-Blueprint, Mind the Grain, Pipeline Rescue, Dirty Data, A/B Test Judge,
-KPI Check, Pick the Chart, Too Good to Be True, Worth Building?), a daily
+Spin, Chart Crimes, Hallucination Hunt and Install or Not, plus twenty
+scenario games on a shared quiz engine, at least one per pillar (Who
+Decides?, Keep or Delete?, Access Granted?, Anonymous Enough?, Blueprint,
+Batch or Stream?, Mind the Grain, Join Explosion, Pipeline Rescue, Night
+Shift, Dirty Data, Which Check?, A/B Test Judge, KPI Check, Funnel Fixer,
+Pick the Chart, Too Good to Be True, Leak Hunt, Worth Building?, Show the
+Value), a daily
 puzzle with streaks, learning paths with a printable certificate, and a
 practice mode for each correlation trap.
 
