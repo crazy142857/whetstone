@@ -311,3 +311,14 @@ a.pill { text-decoration: none; }
 .choice-install:hover { border-color: var(--good); }
 .choice-check:hover { border-color: var(--warn); }
 .choice-refuse:hover { border-color: var(--bad); }
+
+/* Chart Crimes */
+.chart-card { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.chart-title { font-size: 1.1rem; }
+.chart { display: block; width: 100%; height: auto; }
+.chart-grid { stroke: var(--line); stroke-width: 1; }
+.chart-axis { stroke: var(--ink-3); stroke-width: 1.5; }
+.chart-tick { fill: var(--ink-3); font-size: 13px; }
+.chart-x { fill: var(--ink-2); font-size: 14px; }
+.chart-value { fill: var(--ink); font-size: 14px; font-weight: 700; }
+.chart-card.honest { border-color: var(--good); }

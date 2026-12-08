@@ -78,6 +78,15 @@ export const SECTIONS = [
         status: "live",
       },
       {
+        slug: "charts",
+        href: "/charts",
+        name: "Chart Crimes",
+        skill: "Reading data",
+        blurb:
+          "Every number on the chart is right, and the story is still wrong. Cut axes, stretched second axes, running totals, bubbles that lie: name the trick, then see it drawn fairly.",
+        status: "live",
+      },
+      {
         slug: "correlation",
         href: "/correlation",
         name: "Guess the Correlation+",
