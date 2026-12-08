@@ -48,7 +48,9 @@ separate app and repo; don't share code between them. Original games only.
   `components/Chart.js` spec; "either is fine" controls aren't scored) and
   Build the Query (`lib/query/`: a tiny SQL engine, `runQuery`, that keeps
   SQL's NULL, join and COUNT rules; a round is right when its result
-  matches the answer's, so equivalent queries count).
+  matches the answer's, so equivalent queries count) and Grant It
+  (`lib/grant/`: set each dataset to None/Masked/Read/Edit; scored per
+  item, and some items need *more* access than they start with).
   Their lessons are merged into `ALL_LESSONS` in `lib/lessons.js`, and
   each is in the daily pool (`lib/daily.js` plus `DailyGame`'s ROUNDS).
 - **Seeded games share `lib/rng.js`.** Guess the Correlation+ is seeded: the same

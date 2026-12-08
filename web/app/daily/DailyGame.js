@@ -13,6 +13,7 @@ import { BadRowsRound } from "@/app/bad-rows/BadRowsGame";
 import { CostDialRound } from "@/app/cost-dial/CostDialGame";
 import { RedrawRound } from "@/app/redraw/RedrawGame";
 import { BuildQueryRound } from "@/app/build-query/BuildQueryGame";
+import { GrantRound } from "@/app/grant/GrantGame";
 import { QuizRound } from "@/components/QuizGame";
 import { LESSON_GAMES } from "@/lib/lessons";
 import { dailyDeck, dailyItem, dateKey, parseRoundKey, streak, longestStreak } from "@/lib/daily";
@@ -30,6 +31,7 @@ const ROUNDS = {
   "cost-dial": CostDialRound,
   redraw: RedrawRound,
   "build-query": BuildQueryRound,
+  grant: GrantRound,
 };
 
 function DailyRound(props) {

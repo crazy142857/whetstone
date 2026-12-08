@@ -17,6 +17,7 @@ import { dealHallucination, byId as halById, badLines } from "../lib/hallucinati
 import { dealRows, byId as rowsById, badRows } from "../lib/rows/score.js";
 import { dealDial, byId as dialById, costCurve } from "../lib/costdial/engine.js";
 import { dealQuery, byId as queryById, startChoices as queryStart } from "../lib/query/score.js";
+import { dealGrant, byId as grantById, rightLevels, startLevels } from "../lib/grant/score.js";
 import { dealRedraw, byId as redrawById, rightChoices, startChoices, scoreRedraw } from "../lib/redraw/engine.js";
 import { dealInstall, byId as insById } from "../lib/install/score.js";
 import { CHOICE_LABELS as INSTALL_LABELS } from "../lib/install/scenarios.js";
@@ -344,6 +345,24 @@ try {
   await page.getByText("Your takeaways").waitFor();
   assert.ok((await page.locator("h1").textContent()).startsWith(`${queryPoints} `), "build the query score");
 
+  // Grant It: round 1 keeps the starting access, the rest set it right.
+  await page.goto(`${BASE}/grant?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  let grantPoints = 0;
+  const { scoreGrant } = await import("../lib/grant/score.js");
+  for (const [i, id] of dealGrant(sseed).entries()) {
+    const s = grantById[id];
+    const ls = i === 0 ? startLevels(s) : rightLevels(s);
+    for (const [ii, l] of ls.entries()) await page.getByTestId(`level-${ii}-${l}`).click();
+    await page.getByRole("button", { name: "Grant this access" }).click();
+    await page.getByTestId("verdict").waitFor();
+    grantPoints += scoreGrant(s, ls).points;
+    if (i === 0) await page.screenshot({ path: `${SHOTS}/grant-reveal.png`, fullPage: true });
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith(`${grantPoints} `), "grant score");
+
   await page.goto(`${BASE}/install?seed=${sseed}`);
   await page.getByRole("button", { name: "Play the challenge" }).click();
   for (const [i, id] of dealInstall(sseed).entries()) {
@@ -466,6 +485,12 @@ try {
     await phone.getByTestId("sql").waitFor();
     await phone.screenshot({ path: `${SHOTS}/phone-build-query.png`, fullPage: true });
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: build-query");
+    await phone.goto(`${BASE}/grant?seed=${sseed}`);
+    await phone.getByRole("button", { name: "Play the challenge" }).click();
+    await phone.getByRole("button", { name: "Grant this access" }).click();
+    await phone.getByTestId("verdict").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-grant-reveal.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: grant");
   }
   for (const slug of ["injection", "leak", "gatekeeper"]) {
     await phone.goto(`${BASE}/${slug}?seed=${sseed}`);

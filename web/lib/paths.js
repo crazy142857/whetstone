@@ -76,6 +76,7 @@ export const PATHS = [
     minutes: 40,
     steps: [
       { game: "access", kind: "score", min: 600, goal: "Score 600 or more in Access Granted?" },
+      { game: "grant", kind: "score", min: 450, goal: "Score 450 or more in Grant It" },
       { game: "leak", kind: "score", min: 600, goal: "Score 600 or more in Leak Check" },
       { game: "model-check", kind: "score", min: 600, goal: "Score 600 or more in Too Good to Be True" },
     ],

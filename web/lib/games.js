@@ -165,6 +165,19 @@ const HAND_MADE = [
     ],
   },
   {
+    pillar: "security",
+    games: [
+      {
+        slug: "grant",
+        href: "/grant",
+        name: "Grant It",
+        blurb:
+          "An analyst, a temp, an agency, an AI assistant: each needs data for a job. Set every dataset to None, Masked, Read or Edit, so they can work and nothing more.",
+        status: "live",
+      },
+    ],
+  },
+  {
     pillar: "visualisation",
     games: [
       {
