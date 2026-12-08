@@ -3,8 +3,15 @@
 // lessons, daily-puzzle rounds and stats come from this list.
 
 import governance from "./games/governance.js";
+import security from "./games/security.js";
+import engineering from "./games/engineering.js";
+import modeling from "./games/modeling.js";
+import quality from "./games/quality.js";
+import architecture from "./games/architecture.js";
+import strategy from "./games/strategy.js";
+import business from "./games/business.js";
 
-export const QUIZZES = [governance];
+export const QUIZZES = [strategy, governance, security, architecture, modeling, engineering, quality, business];
 
 export const QUIZ_BY_SLUG = Object.fromEntries(QUIZZES.map((q) => [q.slug, q]));
 
