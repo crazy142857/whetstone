@@ -47,6 +47,7 @@ export const PATHS = [
     steps: [
       { game: "governance", kind: "score", min: 600, goal: "Score 600 or more in Who Decides?" },
       { game: "dirty-data", kind: "score", min: 600, goal: "Score 600 or more in Dirty Data" },
+      { game: "bad-rows", kind: "score", min: 600, goal: "Score 600 or more in Bad Rows" },
       { game: "grain", kind: "score", min: 600, goal: "Score 600 or more in Mind the Grain" },
       { game: "pipeline", kind: "score", min: 600, goal: "Score 600 or more in Pipeline Rescue" },
       { game: "blueprint", kind: "score", min: 600, goal: "Score 600 or more in Blueprint" },

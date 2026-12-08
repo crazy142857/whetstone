@@ -391,3 +391,20 @@ a.pill { text-decoration: none; }
 .quiz-table-wrap + .quiz-table-wrap { margin-top: 12px; }
 .quiz-table-title { margin: 8px 0 2px; }
 .quiz-code { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 0.85rem; white-space: pre-wrap; overflow-wrap: anywhere; margin: 12px 0 0; }
+
+/* Bad Rows: a table whose rows are buttons */
+.data-table { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; }
+.data-head, .data-row { display: grid; gap: 8px; align-items: center; }
+.data-head { padding: 0 12px 2px; color: var(--ink-3); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.data-head span, .data-row span { min-width: 0; overflow-wrap: anywhere; }
+.data-row {
+  width: 100%; text-align: left; font: inherit; color: var(--ink); background: var(--surface-2);
+  border: 2px solid transparent; border-radius: 8px; padding: 8px 10px; font-variant-numeric: tabular-nums;
+}
+.data-row:hover:not(:disabled) { border-color: var(--ink-3); }
+.data-row:disabled { cursor: default; }
+.data-row:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.data-row.flagged { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.data-row.hit { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, var(--surface)); }
+.data-row.missed { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, var(--surface)); }
+.data-row.false-flag { border-color: var(--warn); border-style: dashed; }

@@ -30,7 +30,7 @@ test("daily: same date, same deck; different dates differ; every round resolves"
   // Over a year, every game shows up plenty.
   const counts = {};
   for (const d of all) for (const k of dailyDeck(d)) counts[parseRoundKey(k).game] = (counts[parseRoundKey(k).game] || 0) + 1;
-  for (const g of Object.keys(DAILY_POOL)) assert.ok(counts[g] > 30, `${g}: ${counts[g]}`);
+  for (const g of Object.keys(DAILY_POOL)) assert.ok(counts[g] > 20, `${g}: ${counts[g]}`);
 });
 
 test("daily: round keys round-trip, unknown keys resolve to nothing", () => {

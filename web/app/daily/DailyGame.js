@@ -9,6 +9,7 @@ import { HallucinationRound } from "@/app/hallucination/HallucinationGame";
 import { InstallRound } from "@/app/install/InstallGame";
 import { SpinRound } from "@/app/spin/SpinGame";
 import { ChartRound } from "@/app/charts/ChartsGame";
+import { BadRowsRound } from "@/app/bad-rows/BadRowsGame";
 import { QuizRound } from "@/components/QuizGame";
 import { LESSON_GAMES } from "@/lib/lessons";
 import { dailyDeck, dailyItem, dateKey, parseRoundKey, streak, longestStreak } from "@/lib/daily";
@@ -22,6 +23,7 @@ const ROUNDS = {
   install: InstallRound,
   spin: SpinRound,
   charts: ChartRound,
+  "bad-rows": BadRowsRound,
 };
 
 function DailyRound(props) {

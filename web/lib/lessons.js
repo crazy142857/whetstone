@@ -6,10 +6,13 @@
 import { LESSONS as SECURITY_LESSONS, SECURITY_GAMES } from "./security/lessons.js";
 import { DATA_LESSONS, DATA_GAMES } from "./data/lessons.js";
 import { QUIZ_LESSONS, QUIZ_GAMES } from "./quiz/index.js";
+import { ROW_LESSONS } from "./rows/scenarios.js";
+
+const ROW_GAMES = { "bad-rows": { name: "Bad Rows", href: "/bad-rows" } };
 import { PILLARS, pillarOfGame } from "./games.js";
 
-export const ALL_LESSONS = { ...SECURITY_LESSONS, ...DATA_LESSONS, ...QUIZ_LESSONS };
-export const LESSON_GAMES = { ...SECURITY_GAMES, ...DATA_GAMES, ...QUIZ_GAMES };
+export const ALL_LESSONS = { ...SECURITY_LESSONS, ...DATA_LESSONS, ...QUIZ_LESSONS, ...ROW_LESSONS };
+export const LESSON_GAMES = { ...SECURITY_GAMES, ...DATA_GAMES, ...QUIZ_GAMES, ...ROW_GAMES };
 
 // The field guide's parts: one per pillar that has lessons, in pillar order.
 export const GUIDES = PILLARS.map((p) => ({

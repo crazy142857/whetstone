@@ -14,6 +14,7 @@ import { CHOICE_LABELS } from "../lib/gatekeeper/scenarios.js";
 import { dealSpin, byId as spinById, answerOf as spinAnswer } from "../lib/spin/score.js";
 import { dealCharts, byId as chartById, answerOf as chartAnswer } from "../lib/charts/score.js";
 import { dealHallucination, byId as halById, badLines } from "../lib/hallucination/score.js";
+import { dealRows, byId as rowsById, badRows } from "../lib/rows/score.js";
 import { dealInstall, byId as insById } from "../lib/install/score.js";
 import { CHOICE_LABELS as INSTALL_LABELS } from "../lib/install/scenarios.js";
 import { dailyDeck, dateKey } from "../lib/daily.js";
@@ -259,6 +260,28 @@ try {
   await page.getByText("Your takeaways").waitFor();
   assert.ok((await page.locator("h1").textContent()).startsWith(`${halPoints} `), "hallucination score");
 
+  // Bad Rows: round 1 also flags a good row (-25), the rest are perfect.
+  await page.goto(`${BASE}/bad-rows?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  let rowPoints = 0;
+  for (const [i, id] of dealRows(sseed).entries()) {
+    const s = rowsById[id];
+    const bad = badRows(s);
+    if (i === 0) {
+      const originals = new Set(bad.map((n) => s.rows[n].dupOf));
+      const good = s.rows.findIndex((r, n) => !r.bad && !originals.has(n));
+      await page.getByTestId(`row-${good}`).click();
+      rowPoints += bad.length ? 75 : 0;
+    } else rowPoints += 100;
+    for (const n of bad) await page.getByTestId(`row-${n}`).click();
+    await page.getByRole("button", { name: /^(It's clean|Flag \d+ rows?)$/ }).click();
+    await page.getByTestId("verdict").waitFor();
+    if (i === 0) await page.screenshot({ path: `${SHOTS}/bad-rows-reveal.png`, fullPage: true });
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith(`${rowPoints} `), "bad rows score");
+
   await page.goto(`${BASE}/install?seed=${sseed}`);
   await page.getByRole("button", { name: "Play the challenge" }).click();
   for (const [i, id] of dealInstall(sseed).entries()) {
@@ -352,6 +375,16 @@ try {
     await phone.getByTestId("verdict").waitFor();
     await phone.screenshot({ path: `${SHOTS}/phone-${slug}-reveal.png`, fullPage: true });
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, `phone scroll: ${slug}`);
+  }
+  {
+    await phone.goto(`${BASE}/bad-rows?seed=${sseed}`);
+    await phone.getByRole("button", { name: "Play the challenge" }).click();
+    await phone.getByTestId("row-0").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-bad-rows.png`, fullPage: true });
+    await phone.getByRole("button", { name: /^(It's clean|Flag \d+ rows?)$/ }).click();
+    await phone.getByTestId("verdict").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-bad-rows-reveal.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: bad-rows");
   }
   for (const slug of ["injection", "leak", "gatekeeper"]) {
     await phone.goto(`${BASE}/${slug}?seed=${sseed}`);

@@ -157,6 +157,19 @@ const HAND_MADE = [
     ],
   },
   {
+    pillar: "quality",
+    games: [
+      {
+        slug: "bad-rows",
+        href: "/bad-rows",
+        name: "Bad Rows",
+        blurb:
+          "A table is about to go into a report. Tap the rows that shouldn't be trusted: impossible values, a unit from another system, a test account, a payment counted twice. Some tables are clean.",
+        status: "live",
+      },
+    ],
+  },
+  {
     title: "Coming later",
     games: [
       {
