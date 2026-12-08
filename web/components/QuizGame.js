@@ -51,6 +51,7 @@ export function QuizRound({ item, onScored, onNext, isLast }) {
                 {t.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}
               </tbody>
             </table>
+            {t.note && <p className="quiz-table-note">{t.note}</p>}
           </div>
         ))}
         {item.code && <pre className="quiz-code">{item.code}</pre>}

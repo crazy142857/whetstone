@@ -38,7 +38,10 @@
   or Dimension?, Definition Duel, Breach Drill, Unit Economics, Slow and
   Pricey, Schema Change, Root Cause, Make It Stick. A fourth for five pillars:
   Drift Watch (ML), Profile It (quality), Target Gaming (business),
-  Catalogue Detective (governance), Share Link Audit (security). Six hands-on games:
+  Catalogue Detective (governance), Share Link Audit (security); then Agent
+  Permissions (AI security), History Keeper (modeling), Build or Buy?
+  (architecture), Lineage Trace (engineering), Colour Check (visualisation),
+  Calibration Check (analytics), Prioritise It (strategy). Six hands-on games:
   Pipeline Order (data engineering), Grant It (data security, None/Masked/Read/Edit per dataset), Build the Query (analytics; a tiny SQL engine with SQL's NULL and join
   rules, `tests/query.test.mjs`), Bad Rows (quality; its sums are recomputed in `tests/rows.test.mjs`), Cost
   Dial (ML; cases generated from each scenario's id, best threshold checked

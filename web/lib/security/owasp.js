@@ -70,6 +70,13 @@ export const LESSON_OWASP = {
   "approve-actions": "LLM06",
   "spend-caps": "LLM10",
   "secrets-in-instructions": "LLM07",
+  "agent-least-tools": "LLM06",
+  "agent-read-only": "LLM06",
+  "agent-human-gate": "LLM06",
+  "agent-own-identity": "LLM06",
+  "agent-untrusted-input": "LLM01",
+  "agent-limits": "LLM10",
+  "agent-fine": "LLM06",
 };
 
 // AI security lessons about people being fooled by AI-made content (fraud,

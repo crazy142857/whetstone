@@ -36,7 +36,8 @@ separate app and repo; don't share code between them. Original games only.
   and e2e coverage come from that list. `tests/quiz.test.mjs` checks every
   game: at least 10 scenarios, every lesson taught, the right answer in at
   least 3 different positions, lesson ids unique across all games, slugs
-  that don't clash with a folder under `app/`. A game with `noneLabel`
+  that don't clash with a folder under `app/`. A `table` may carry a `note`
+  (one line shown under it). A game with `noneLabel`
   ("Nothing wrong") needs a `fair: true` lesson whose rounds have no right
   option. Put the arithmetic in the `why` so a reader can check it.
 - **Hands-on deck games** (v0.4.0) use `DeckGame` with their own Round:
