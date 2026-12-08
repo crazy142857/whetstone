@@ -178,6 +178,19 @@ const HAND_MADE = [
     ],
   },
   {
+    pillar: "strategy",
+    games: [
+      {
+        slug: "value-effort",
+        href: "/value-effort",
+        name: "Value or Effort",
+        blurb:
+          "The CEO's wall screen, a two-day fix for the warehouse, an AI chatbot nobody asked for. Sort a team's requests into quick wins, big bets, fill-ins and money pits.",
+        status: "live",
+      },
+    ],
+  },
+  {
     pillar: "security",
     games: [
       {

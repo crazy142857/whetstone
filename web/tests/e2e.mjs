@@ -18,6 +18,7 @@ import { dealRows, byId as rowsById, badRows } from "../lib/rows/score.js";
 import { dealDial, byId as dialById, costCurve } from "../lib/costdial/engine.js";
 import { dealQuery, byId as queryById, startChoices as queryStart } from "../lib/query/score.js";
 import { dealGrant, byId as grantById, rightLevels, startLevels } from "../lib/grant/score.js";
+import { dealBoxes, byId as boxById, rightBoxes, scoreBoxes } from "../lib/valueeffort/score.js";
 import { dealOrder, byId as orderById } from "../lib/order/score.js";
 import { dealRedraw, byId as redrawById, rightChoices, startChoices, scoreRedraw } from "../lib/redraw/engine.js";
 import { dealInstall, byId as insById } from "../lib/install/score.js";
@@ -364,6 +365,25 @@ try {
   await page.getByText("Your takeaways").waitFor();
   assert.ok((await page.locator("h1").textContent()).startsWith(`${grantPoints} `), "grant score");
 
+  // Value or Effort: the button waits until every request is sorted; round
+  // 1 puts everything in Fill-in, the rest sort right.
+  await page.goto(`${BASE}/value-effort?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  let boxPoints = 0;
+  for (const [i, id] of dealBoxes(sseed).entries()) {
+    const s = boxById[id];
+    assert.ok(await page.getByRole("button", { name: /^Sort \d+ more$/ }).isDisabled(), "can't lock in unsorted");
+    const bs = i === 0 ? s.items.map(() => 2) : rightBoxes(s);
+    for (const [ii, b] of bs.entries()) await page.getByTestId(`box-${ii}-${b}`).click();
+    await page.getByRole("button", { name: "Lock in the plan" }).click();
+    await page.getByTestId("verdict").waitFor();
+    boxPoints += scoreBoxes(s, bs).points;
+    if (i === 0) await page.screenshot({ path: `${SHOTS}/value-effort-reveal.png`, fullPage: true });
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith(`${boxPoints} `), "value-effort score");
+
   // Pipeline Order: round 1 runs the shuffled order, the rest are moved
   // into the steps' listed (safe) order with the arrow buttons.
   await page.goto(`${BASE}/pipeline-order?seed=${sseed}`);
@@ -416,6 +436,9 @@ try {
     const game = key.split(":")[0];
     assert.equal(await page.locator(".daily-game").textContent(), `From ${GAMES.find((g) => g.slug === game).name}`);
     const opt = page.locator(".panel .options .btn, .panel .choices .btn");
+    // Sorting rounds (Value or Effort) need every item placed first.
+    const firstBoxes = page.locator('[data-testid^="box-"][data-testid$="-0"]');
+    for (let k = 0; k < (await firstBoxes.count()); k++) await firstBoxes.nth(k).click();
     if (await opt.count()) await opt.first().click();
     else await page.locator(".panel .btn-primary").first().click();
     await page.getByTestId("verdict").waitFor();
@@ -523,6 +546,14 @@ try {
     await phone.getByTestId("verdict").waitFor();
     await phone.screenshot({ path: `${SHOTS}/phone-grant-reveal.png`, fullPage: true });
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: grant");
+    await phone.goto(`${BASE}/value-effort?seed=${sseed}`);
+    await phone.getByRole("button", { name: "Play the challenge" }).click();
+    const firstBoxes = rightBoxes(boxById[dealBoxes(sseed)[0]]);
+    for (const [ii, b] of firstBoxes.entries()) await phone.getByTestId(`box-${ii}-${b}`).click();
+    await phone.getByRole("button", { name: "Lock in the plan" }).click();
+    await phone.getByTestId("verdict").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-value-effort-reveal.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: value-effort");
     await phone.goto(`${BASE}/pipeline-order?seed=${sseed}`);
     await phone.getByRole("button", { name: "Play the challenge" }).click();
     await phone.getByRole("button", { name: "Run it in this order" }).click();

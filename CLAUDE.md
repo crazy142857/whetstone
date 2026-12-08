@@ -54,7 +54,10 @@ separate app and repo; don't share code between them. Original games only.
   item, and some items need *more* access than they start with) and
   Pipeline Order (`lib/order/`: arrange steps with arrows; scored by the
   share of "a before b" rules kept, and the steps as listed in the file
-  must be a safe order, which the test checks).
+  must be a safe order, which the test checks) and Value or Effort
+  (`lib/valueeffort/`: sort a team's requests into Quick win, Big bet,
+  Fill-in or Money pit; nothing starts sorted, so the lock-in button waits
+  until every item has a box, and the e2e daily loop places them first).
   Their lessons are merged into `ALL_LESSONS` in `lib/lessons.js`, and
   each is in the daily pool (`lib/daily.js` plus `DailyGame`'s ROUNDS).
 - **Seeded games share `lib/rng.js`.** Guess the Correlation+ is seeded: the same

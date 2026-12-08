@@ -15,6 +15,7 @@ import { RedrawRound } from "@/app/redraw/RedrawGame";
 import { BuildQueryRound } from "@/app/build-query/BuildQueryGame";
 import { GrantRound } from "@/app/grant/GrantGame";
 import { PipelineOrderRound } from "@/app/pipeline-order/PipelineOrderGame";
+import { ValueEffortRound } from "@/app/value-effort/ValueEffortGame";
 import { QuizRound } from "@/components/QuizGame";
 import { LESSON_GAMES } from "@/lib/lessons";
 import { dailyDeck, dailyItem, dateKey, parseRoundKey, streak, longestStreak } from "@/lib/daily";
@@ -34,6 +35,7 @@ const ROUNDS = {
   "build-query": BuildQueryRound,
   grant: GrantRound,
   "pipeline-order": PipelineOrderRound,
+  "value-effort": ValueEffortRound,
 };
 
 function DailyRound(props) {
