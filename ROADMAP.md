@@ -41,7 +41,8 @@
   Catalogue Detective (governance), Share Link Audit (security); then Agent
   Permissions (AI security), History Keeper (modeling), Build or Buy?
   (architecture), Lineage Trace (engineering), Colour Check (visualisation),
-  Calibration Check (analytics), Prioritise It (strategy). Seven hands-on games:
+  Calibration Check (analytics), Prioritise It (strategy), Say the Point
+  (visualisation). Seven hands-on games:
   Value or Effort (data strategy, `lib/valueeffort/`),
   Pipeline Order (data engineering), Grant It (data security, None/Masked/Read/Edit per dataset), Build the Query (analytics; a tiny SQL engine with SQL's NULL and join
   rules, `tests/query.test.mjs`), Bad Rows (quality; its sums are recomputed in `tests/rows.test.mjs`), Cost

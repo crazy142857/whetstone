@@ -48,8 +48,9 @@ import colour from "./games/colour.js";
 import calibration from "./games/calibration.js";
 import buildbuy from "./games/buildbuy.js";
 import prioritise from "./games/prioritise.js";
+import saythepoint from "./games/saythepoint.js";
 
-export const QUIZZES = [jailbreak, rollout, realfake, agentperms, strategy, prioritise, value, makeitstick, governance, retention, definitions, catalogue, security, anonymous, breach, sharelinks, architecture, batchstream, slowpricey, buildbuy, modeling, joins, starschema, history, engineering, orchestrate, schemachange, lineage, quality, checks, rootcause, profile, abtest, sqlbugs, calibration, business, funnel, unitecon, gaming, pickchart, fixchart, colour, ml, leakhunt, threshold, drift];
+export const QUIZZES = [jailbreak, rollout, realfake, agentperms, strategy, prioritise, value, makeitstick, governance, retention, definitions, catalogue, security, anonymous, breach, sharelinks, architecture, batchstream, slowpricey, buildbuy, modeling, joins, starschema, history, engineering, orchestrate, schemachange, lineage, quality, checks, rootcause, profile, abtest, sqlbugs, calibration, business, funnel, unitecon, gaming, pickchart, fixchart, colour, saythepoint, ml, leakhunt, threshold, drift];
 
 export const QUIZ_BY_SLUG = Object.fromEntries(QUIZZES.map((q) => [q.slug, q]));
 

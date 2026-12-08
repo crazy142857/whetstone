@@ -501,7 +501,7 @@ try {
     await phone.screenshot({ path: `${SHOTS}/phone-${slug}.png`, fullPage: true });
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, `phone scroll: ${slug}`);
   }
-  for (const slug of ["spin", "charts", "hallucination", "install", "grain", "kpi", "dirty-data", "pick-chart", "joins", "funnel", "anonymous", "jailbreak", "unit-economics", "slow-and-pricey", "schema-change", "profile-it", "catalogue-detective", "share-link-audit", "lineage-trace", "agent-permissions", "calibration-check"]) {
+  for (const slug of ["spin", "charts", "hallucination", "install", "grain", "kpi", "dirty-data", "pick-chart", "joins", "funnel", "anonymous", "jailbreak", "unit-economics", "slow-and-pricey", "schema-change", "profile-it", "catalogue-detective", "share-link-audit", "lineage-trace", "agent-permissions", "calibration-check", "say-the-point"]) {
     await phone.goto(`${BASE}/${slug}?seed=${sseed}`);
     await phone.getByRole("button", { name: "Play the challenge" }).click();
     await phone.locator(".panel").first().waitFor();
