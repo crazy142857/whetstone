@@ -18,12 +18,16 @@ import leakhunt from "./games/leakhunt.js";
 import funnel from "./games/funnel.js";
 import unitecon from "./games/unitecon.js";
 import batchstream from "./games/batchstream.js";
+import slowpricey from "./games/slowpricey.js";
 import anonymous from "./games/anonymous.js";
 import breach from "./games/breach.js";
 import retention from "./games/retention.js";
 import checks from "./games/checks.js";
+import rootcause from "./games/rootcause.js";
 import orchestrate from "./games/orchestrate.js";
+import schemachange from "./games/schemachange.js";
 import value from "./games/value.js";
+import makeitstick from "./games/makeitstick.js";
 import jailbreak from "./games/jailbreak.js";
 import rollout from "./games/rollout.js";
 import realfake from "./games/realfake.js";
@@ -33,7 +37,7 @@ import threshold from "./games/threshold.js";
 import starschema from "./games/starschema.js";
 import definitions from "./games/definitions.js";
 
-export const QUIZZES = [jailbreak, rollout, realfake, strategy, value, governance, retention, definitions, security, anonymous, breach, architecture, batchstream, modeling, joins, starschema, engineering, orchestrate, quality, checks, abtest, sqlbugs, business, funnel, unitecon, pickchart, fixchart, ml, leakhunt, threshold];
+export const QUIZZES = [jailbreak, rollout, realfake, strategy, value, makeitstick, governance, retention, definitions, security, anonymous, breach, architecture, batchstream, slowpricey, modeling, joins, starschema, engineering, orchestrate, schemachange, quality, checks, rootcause, abtest, sqlbugs, business, funnel, unitecon, pickchart, fixchart, ml, leakhunt, threshold];
 
 export const QUIZ_BY_SLUG = Object.fromEntries(QUIZZES.map((q) => [q.slug, q]));
 

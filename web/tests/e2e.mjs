@@ -342,7 +342,7 @@ try {
     await phone.screenshot({ path: `${SHOTS}/phone-${slug}.png`, fullPage: true });
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, `phone scroll: ${slug}`);
   }
-  for (const slug of ["spin", "charts", "hallucination", "install", "grain", "kpi", "dirty-data", "pick-chart", "joins", "funnel", "anonymous", "jailbreak"]) {
+  for (const slug of ["spin", "charts", "hallucination", "install", "grain", "kpi", "dirty-data", "pick-chart", "joins", "funnel", "anonymous", "jailbreak", "unit-economics", "slow-and-pricey", "schema-change"]) {
     await phone.goto(`${BASE}/${slug}?seed=${sseed}`);
     await phone.getByRole("button", { name: "Play the challenge" }).click();
     await phone.locator(".panel").first().waitFor();

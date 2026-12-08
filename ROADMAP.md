@@ -33,7 +33,10 @@
   Building? (strategy). Then a second game per data pillar: Show the
   Value, Keep or Delete?, Anonymous Enough?, Batch or Stream?, Join
   Explosion (its row counts are checked by running each join in
-  `tests/joins.test.mjs`), Night Shift, Which Check?, Funnel Fixer, Leak Hunt. Two more AI
+  `tests/joins.test.mjs`), Night Shift, Which Check?, Funnel Fixer, Leak Hunt. A third per pillar: Real or Fake? (AI-made
+  phishing and fraud), SQL Bug Hunt, Fix This Chart, Set the Threshold, Fact
+  or Dimension?, Definition Duel, Breach Drill, Unit Economics, Slow and
+  Pricey, Schema Change, Root Cause, Make It Stick. Two more AI
   security games, Jailbreak Spotter and Launch Review, so every OWASP LLM
   risk has at least one lesson (`tests/ai.test.mjs` checks). The field guide maps AI lessons to the OWASP Top
   10 for LLM apps. Daily puzzle (five rounds from five pillars, streaks),
@@ -43,7 +46,7 @@
 - **Grow each pillar to several games.** The quiz engine makes a new
   scenario game one file; candidates per pillar are on the ideas page
   (Claude artifact "Whetstone: ideas to expand it"). Hands-on formats beat
-  multiple choice where they fit: a SQL bug hunt (analytics), drag-to-model
+  multiple choice where they fit: write-the-SQL (analytics), drag-to-model
   a star schema (modeling), a pipeline you wire and stress (engineering),
   redraw-the-chart (visualisation).
 - **Team leaderboard and synced stats.** Needs identity and storage: read
