@@ -35,6 +35,15 @@ export const SECTIONS = [
         status: "live",
       },
       {
+        slug: "hallucination",
+        href: "/hallucination",
+        name: "Hallucination Hunt",
+        skill: "AI security",
+        blurb:
+          "An AI summarised a contract, a report, a meeting. Most of it is right. Find the made-up number, the quote nobody said and the caveat that went missing.",
+        status: "live",
+      },
+      {
         slug: "codename",
         href: "/codename",
         name: "Crack the Codename",

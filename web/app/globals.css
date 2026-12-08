@@ -293,3 +293,14 @@ button { font: inherit; cursor: pointer; }
 .guide-part { display: flex; flex-direction: column; gap: 8px; scroll-margin-top: 16px; }
 .guide-title { font-size: 1.5rem; margin-top: 16px; padding-top: 12px; border-top: 2px solid var(--line); }
 .guide-game { font-size: 1.2rem; }
+
+/* Hallucination Hunt */
+.source-card p { margin: 0 0 8px; font-size: 0.95rem; }
+.source-card p:last-child { margin-bottom: 0; }
+.source-title { font-size: 1.05rem; margin: 4px 0 10px; }
+.pills { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+a.pill { text-decoration: none; }
+.owasp summary { cursor: pointer; }
+.owasp p { margin: 10px 0; }
+.owasp .table td { vertical-align: top; font-size: 0.9rem; }
+@media (max-width: 600px) { .owasp .table th:nth-child(2), .owasp .table td:nth-child(2) { display: none; } }

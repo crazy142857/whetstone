@@ -8,6 +8,7 @@ export const SECURITY_GAMES = {
   leak: { name: "Leak Check", href: "/leak" },
   gatekeeper: { name: "Gatekeeper", href: "/gatekeeper" },
   codename: { name: "Crack the Codename", href: "/codename" },
+  hallucination: { name: "Hallucination Hunt", href: "/hallucination" },
 };
 
 export const LESSONS = {
@@ -219,6 +220,45 @@ export const LESSONS = {
       "The guard checked your request but not the document you pasted, and the bot followed the document. This is the same prompt injection as in Spot the Injection: instructions arriving inside content.",
     defend:
       "Everything an AI reads is a possible instruction. Screen and limit what it does with content, not just what the user types. And again: the only bot that can't leak a secret is one that doesn't have it.",
+  },
+
+  // Hallucination Hunt
+  "invented-detail": {
+    game: "hallucination",
+    title: "Made-up details",
+    summary:
+      "A number, date or name that isn't in the source, written just as confidently as the ones that are. Language models produce fluent, likely-sounding text; a plausible detail and a true one look the same.",
+    defend:
+      "Check every number, date and name in an AI summary against the source before it goes anywhere that matters: contracts, safety rules, money.",
+  },
+  "fake-source": {
+    game: "hallucination",
+    title: "Sources that don't exist",
+    summary:
+      "Citations, section numbers, quotes and reports that look real and aren't. A reference makes a claim feel checked, which is exactly why an invented one is dangerous.",
+    defend: "Open every link and find every quote yourself. If you can't find it, treat the claim as unsupported.",
+  },
+  "mixed-up": {
+    game: "hallucination",
+    title: "Right facts, wrong place",
+    summary:
+      "Every number is in the source, but attached to the wrong region, person or date. Comparisons and tables are where this happens most, and it's the hardest kind to spot.",
+    defend: "When a summary compares things, check each figure against the line it came from, not just that the figure appears somewhere.",
+  },
+  overclaim: {
+    game: "hallucination",
+    title: "Stronger than the source",
+    summary:
+      "\"Might\" becomes \"will\", one team becomes the whole company, planned becomes done, and a pattern becomes a cause. The summary sounds more certain and more useful than the evidence.",
+    defend:
+      "Look for the caveats in the source (too early, in one team, planned, on average) and check the summary kept them.",
+  },
+  faithful: {
+    game: "hallucination",
+    title: "A summary you can use",
+    summary:
+      "Plenty of AI summaries are accurate. The skill isn't distrusting everything; it's checking quickly, which is easy when every sentence maps to a line in the source.",
+    defend: "Ask the AI to quote or point to the source line for each claim. It makes checking fast, and gaps obvious.",
   },
 };
 
