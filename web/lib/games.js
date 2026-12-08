@@ -157,6 +157,19 @@ const HAND_MADE = [
     ],
   },
   {
+    pillar: "ml",
+    games: [
+      {
+        slug: "cost-dial",
+        href: "/cost-dial",
+        name: "Cost Dial",
+        blurb:
+          "Drag the model's threshold and watch caught cases, misses and false alarms move. Find the line that costs the least for fraud, screening, spam and more.",
+        status: "live",
+      },
+    ],
+  },
+  {
     pillar: "quality",
     games: [
       {

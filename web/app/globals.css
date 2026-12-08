@@ -408,3 +408,24 @@ a.pill { text-decoration: none; }
 .data-row.hit { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, var(--surface)); }
 .data-row.missed { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, var(--surface)); }
 .data-row.false-flag { border-color: var(--warn); border-style: dashed; }
+
+/* Cost Dial */
+.dial-chart { width: 100%; height: auto; display: block; margin-top: 8px; }
+.dial-chart .bar-neg { fill: var(--ink-3); opacity: 0.45; }
+.dial-chart .bar-pos { fill: var(--accent); }
+.dial-chart .axis { stroke: var(--line); }
+.dial-chart .tick { font-size: 13px; fill: var(--ink-3); }
+.dial-chart .flag-zone { fill: var(--accent); opacity: 0.08; }
+.dial-chart .dial-line { stroke: var(--ink); stroke-width: 3; }
+.dial-chart .dial-best { stroke: var(--good); stroke-width: 3; stroke-dasharray: 6 5; }
+.dial-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.85rem; margin-top: 4px; }
+.key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.key-pos { background: var(--accent); }
+.key-neg { background: var(--ink-3); opacity: 0.45; }
+.dial-controls { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.dial-controls input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); }
+.dial-controls .btn { padding: 4px 12px; }
+.dial-value { min-width: 3.2em; text-align: right; }
+.matrix { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; }
+.matrix div { background: var(--surface-2); border-radius: 8px; padding: 8px 10px; font-size: 0.85rem; color: var(--ink-2); }
+.matrix .num { display: block; font-size: 1.3rem; font-weight: 700; color: var(--ink); }

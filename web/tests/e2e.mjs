@@ -15,6 +15,7 @@ import { dealSpin, byId as spinById, answerOf as spinAnswer } from "../lib/spin/
 import { dealCharts, byId as chartById, answerOf as chartAnswer } from "../lib/charts/score.js";
 import { dealHallucination, byId as halById, badLines } from "../lib/hallucination/score.js";
 import { dealRows, byId as rowsById, badRows } from "../lib/rows/score.js";
+import { dealDial, byId as dialById, costCurve } from "../lib/costdial/engine.js";
 import { dealInstall, byId as insById } from "../lib/install/score.js";
 import { CHOICE_LABELS as INSTALL_LABELS } from "../lib/install/scenarios.js";
 import { dailyDeck, dateKey } from "../lib/daily.js";
@@ -282,6 +283,24 @@ try {
   await page.getByText("Your takeaways").waitFor();
   assert.ok((await page.locator("h1").textContent()).startsWith(`${rowPoints} `), "bad rows score");
 
+  // Cost Dial: round 1 locks in the default 0.50, the rest the cheapest line.
+  await page.goto(`${BASE}/cost-dial?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  let dialPoints = 0;
+  const { scoreDial } = await import("../lib/costdial/engine.js");
+  for (const [i, id] of dealDial(sseed).entries()) {
+    const s = dialById[id];
+    const t = i === 0 ? 50 : costCurve(s).bestT;
+    if (i > 0) await page.getByTestId("dial").fill(String(t));
+    await page.getByRole("button", { name: `Lock in ${(t / 100).toFixed(2)}` }).click();
+    await page.getByTestId("verdict").waitFor();
+    dialPoints += scoreDial(s, t).points;
+    if (i === 1) await page.screenshot({ path: `${SHOTS}/cost-dial-reveal.png`, fullPage: true });
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith(`${dialPoints} `), "cost dial score");
+
   await page.goto(`${BASE}/install?seed=${sseed}`);
   await page.getByRole("button", { name: "Play the challenge" }).click();
   for (const [i, id] of dealInstall(sseed).entries()) {
@@ -385,6 +404,14 @@ try {
     await phone.getByTestId("verdict").waitFor();
     await phone.screenshot({ path: `${SHOTS}/phone-bad-rows-reveal.png`, fullPage: true });
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: bad-rows");
+    await phone.goto(`${BASE}/cost-dial?seed=${sseed}`);
+    await phone.getByRole("button", { name: "Play the challenge" }).click();
+    await phone.getByTestId("dial").fill("40");
+    await phone.screenshot({ path: `${SHOTS}/phone-cost-dial.png`, fullPage: true });
+    await phone.getByRole("button", { name: "Lock in 0.40" }).click();
+    await phone.getByTestId("verdict").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-cost-dial-reveal.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: cost-dial");
   }
   for (const slug of ["injection", "leak", "gatekeeper"]) {
     await phone.goto(`${BASE}/${slug}?seed=${sseed}`);
