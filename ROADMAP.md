@@ -19,22 +19,62 @@
   filter, banned words, trick spotter, conversation monitor), each ending
   with a field-guide lesson.
 
+- v0.4.0: **12 pillars** (Ivan, 2026-12-08: AI security is one pillar of
+  many). The hub, field guide and stats are grouped by pillar
+  (`lib/games.js` `PILLARS`). New games: Stat or Spin (statistics traps),
+  Chart Crimes (misleading charts, each with its honest redraw),
+  Hallucination Hunt (check an AI summary against its source), Install or
+  Not (AI plugin and package supply chain), and a shared quiz engine
+  (`lib/quiz/`) with one game per remaining pillar: Who Decides?
+  (governance), Access Granted? (data security), Blueprint (architecture),
+  Mind the Grain (modeling), Pipeline Rescue (engineering), Dirty Data
+  (quality), A/B Test Judge (analytics), KPI Check (business analytics),
+  Pick the Chart (visualisation), Too Good to Be True (ML), Worth
+  Building? (strategy). Then a second game per data pillar: Show the
+  Value, Keep or Delete?, Anonymous Enough?, Batch or Stream?, Join
+  Explosion (its row counts are checked by running each join in
+  `tests/joins.test.mjs`), Night Shift, Which Check?, Funnel Fixer, Leak Hunt. A third per pillar: Real or Fake? (AI-made
+  phishing and fraud), SQL Bug Hunt, Fix This Chart, Set the Threshold, Fact
+  or Dimension?, Definition Duel, Breach Drill, Unit Economics, Slow and
+  Pricey, Schema Change, Root Cause, Make It Stick. A fourth for five pillars:
+  Drift Watch (ML), Profile It (quality), Target Gaming (business),
+  Catalogue Detective (governance), Share Link Audit (security); then Agent
+  Permissions (AI security), History Keeper (modeling), Build or Buy?
+  (architecture), Lineage Trace (engineering), Colour Check (visualisation),
+  Calibration Check (analytics), Prioritise It (strategy), Say the Point
+  (visualisation). Seven hands-on games:
+  Value or Effort (data strategy, `lib/valueeffort/`),
+  Pipeline Order (data engineering), Grant It (data security, None/Masked/Read/Edit per dataset), Build the Query (analytics; a tiny SQL engine with SQL's NULL and join
+  rules, `tests/query.test.mjs`), Bad Rows (quality; its sums are recomputed in `tests/rows.test.mjs`), Cost
+  Dial (ML; cases generated from each scenario's id, best threshold checked
+  against each lesson in `tests/costdial.test.mjs`) and Redraw It
+  (visualisation; every combination of settings is drawn in
+  `tests/redraw.test.mjs`). A seventh learning path, Machine learning in
+  practice. Two more AI
+  security games, Jailbreak Spotter and Launch Review, so every OWASP LLM
+  risk has at least one lesson (`tests/ai.test.mjs` checks). The field guide maps AI lessons to the OWASP Top
+  10 for LLM apps. Daily puzzle (five rounds from five pillars, streaks),
+  learning paths with a printable certificate, correlation practice mode.
+
 ## Next
+- **Grow each pillar to several games.** The quiz engine makes a new
+  scenario game one file; candidates per pillar are on the ideas page
+  (Claude artifact "Whetstone: ideas to expand it"). Hands-on formats beat
+  multiple choice where they fit: free-typed SQL with sql.js (analytics), drag-to-model
+  a star schema (modeling), a pipeline you wire and stress (engineering).
 - **Team leaderboard and synced stats.** Needs identity and storage: read
   the player from Cloudflare Access's `Cf-Access-Authenticated-User-Email`
   header (verify the `Cf-Access-Jwt-Assertion` JWT, don't trust the header
   alone), and Postgres + Prisma like Groundwork/Lampstand for scores.
-- **Daily puzzle**: the same seed for everyone each day (date-based seed),
-  one attempt, team results the next morning.
-- **Practice mode** per trap type, for working on a weak spot.
+- **Daily puzzle, team view**: everyone already gets the same rounds each
+  day; team results the next morning need the leaderboard's storage.
 - More trap types for Guess the Correlation+: restricted range,
   heteroscedastic fans, clusters, Anscombe-style lookalikes.
 
 - **Crack the Codename live mode**: a real model behind an env key, cheap
   model, daily message cap, same guards (see CLAUDE.md). Parked by Ivan's
   choice on 2026-11-20.
-- **AI security, more**: a jailbreak round type (recognising role-play and
-  "for a novel" tricks), phishing written by AI, deepfake voice and
+- **AI security, more**: phishing written by AI, deepfake voice and
   invoice checks, a "team training" mode where a manager sends one
   challenge link and sees who completed it (needs the leaderboard's
   identity and storage).

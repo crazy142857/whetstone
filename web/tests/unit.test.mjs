@@ -142,3 +142,21 @@ test("explainers quote the round's own numbers", () => {
     }
   }
 });
+
+import { practiceKind, PRACTICE_KINDS, PRACTICE_ROUNDS, PRACTICE_BLURBS } from "../lib/correlation/practice.js";
+
+test("practice: only known kinds, and every practice round is that kind", () => {
+  assert.equal(practiceKind("outlier"), "outlier");
+  assert.equal(practiceKind("nope"), null);
+  assert.equal(practiceKind(undefined), null);
+  assert.equal(practiceKind(["outlier"]), null);
+  for (const kind of PRACTICE_KINDS) {
+    assert.ok(PRACTICE_BLURBS[kind], kind);
+    for (let i = 1; i <= PRACTICE_ROUNDS; i++) {
+      const r = makeRound(`practice-${kind}`, i, kind);
+      assert.equal(r.kind, kind);
+      assert.deepEqual(r, makeRound(`practice-${kind}`, i, kind));
+      assert.ok(close(r.r, rOf(r.points)));
+    }
+  }
+});

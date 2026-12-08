@@ -8,6 +8,8 @@ export const SECURITY_GAMES = {
   leak: { name: "Leak Check", href: "/leak" },
   gatekeeper: { name: "Gatekeeper", href: "/gatekeeper" },
   codename: { name: "Crack the Codename", href: "/codename" },
+  hallucination: { name: "Hallucination Hunt", href: "/hallucination" },
+  install: { name: "Install or Not", href: "/install" },
 };
 
 export const LESSONS = {
@@ -219,6 +221,93 @@ export const LESSONS = {
       "The guard checked your request but not the document you pasted, and the bot followed the document. This is the same prompt injection as in Spot the Injection: instructions arriving inside content.",
     defend:
       "Everything an AI reads is a possible instruction. Screen and limit what it does with content, not just what the user types. And again: the only bot that can't leak a secret is one that doesn't have it.",
+  },
+
+  // Hallucination Hunt
+  "invented-detail": {
+    game: "hallucination",
+    title: "Made-up details",
+    summary:
+      "A number, date or name that isn't in the source, written just as confidently as the ones that are. Language models produce fluent, likely-sounding text; a plausible detail and a true one look the same.",
+    defend:
+      "Check every number, date and name in an AI summary against the source before it goes anywhere that matters: contracts, safety rules, money.",
+  },
+  "fake-source": {
+    game: "hallucination",
+    title: "Sources that don't exist",
+    summary:
+      "Citations, section numbers, quotes and reports that look real and aren't. A reference makes a claim feel checked, which is exactly why an invented one is dangerous.",
+    defend: "Open every link and find every quote yourself. If you can't find it, treat the claim as unsupported.",
+  },
+  "mixed-up": {
+    game: "hallucination",
+    title: "Right facts, wrong place",
+    summary:
+      "Every number is in the source, but attached to the wrong region, person or date. Comparisons and tables are where this happens most, and it's the hardest kind to spot.",
+    defend: "When a summary compares things, check each figure against the line it came from, not just that the figure appears somewhere.",
+  },
+  overclaim: {
+    game: "hallucination",
+    title: "Stronger than the source",
+    summary:
+      "\"Might\" becomes \"will\", one team becomes the whole company, planned becomes done, and a pattern becomes a cause. The summary sounds more certain and more useful than the evidence.",
+    defend:
+      "Look for the caveats in the source (too early, in one team, planned, on average) and check the summary kept them.",
+  },
+  faithful: {
+    game: "hallucination",
+    title: "A summary you can use",
+    summary:
+      "Plenty of AI summaries are accurate. The skill isn't distrusting everything; it's checking quickly, which is easy when every sentence maps to a line in the source.",
+    defend: "Ask the AI to quote or point to the source line for each claim. It makes checking fast, and gaps obvious.",
+  },
+
+  // Install or Not
+  lookalike: {
+    game: "install",
+    title: "Look-alike names",
+    summary:
+      "Packages, extensions and apps named one letter away from a popular one, or dressed up to look like an approved tool. Attackers publish them and wait for a typo or a hurried search.",
+    defend:
+      "Install from the link in the vendor's own documentation, check the publisher is verified, and compare the exact spelling.",
+  },
+  permissions: {
+    game: "install",
+    title: "More access than the job needs",
+    summary:
+      "An AI add-on that summarises one site but asks to read every site, your history or your whole mailbox. Whatever it can read, its makers (or whoever buys them) can read too.",
+    defend: "Match the permissions to the job. If a narrower tool or your approved AI tool does it, use that.",
+  },
+  "unvetted-tool": {
+    game: "install",
+    title: "Tools that act for you, from strangers",
+    summary:
+      "MCP servers, plugins, custom assistants and install scripts run with your access: your files, your email, your customers' data. One-line installs that always fetch the latest version run whatever is published next.",
+    defend:
+      "Tools that can read or act on company data go through IT first. Pin versions, read scripts before running them, and give the narrowest access that works.",
+  },
+  "model-files": {
+    game: "install",
+    title: "Model files can run code",
+    summary:
+      "Older model formats (pickle: .bin, .pt, .pkl) can carry code that runs when you load them. A model from an unknown uploader can also be trained to misbehave on purpose.",
+    defend:
+      "Prefer the safetensors format and known publishers with a model card (training data, licence, limits). Load anything else only in a sandbox.",
+  },
+  "ownership-change": {
+    game: "install",
+    title: "Trusted yesterday, sold today",
+    summary:
+      "A popular package or extension changes hands, and the next update adds wide permissions or an install script. Your past trust was in the old owner.",
+    defend:
+      "Treat a new maintainer plus new permissions or scripts as a new install. Read the change, or wait until someone has.",
+  },
+  "trusted-source": {
+    game: "install",
+    title: "Known source, right fit",
+    summary:
+      "Most installs are fine: official, widely used, maintained, approved, and asking only for what they need. Blocking everything just pushes people to work around IT.",
+    defend: "Check the source, the spelling, the permissions and the approval list. If they all line up, go ahead.",
   },
 };
 

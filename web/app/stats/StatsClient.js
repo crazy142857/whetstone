@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { loadGames } from "@/lib/client/history";
 import { KIND_LABELS } from "@/lib/correlation/rounds";
-import { LESSONS, SECURITY_GAMES } from "@/lib/security/lessons";
+import { ALL_LESSONS as LESSONS, LESSON_GAMES, GUIDES } from "@/lib/lessons";
+import { SECURITY_GAMES } from "@/lib/security/lessons";
 
 // Average miss per round type across every saved game, weighted by rounds.
 function byKind(games) {
@@ -23,7 +24,7 @@ function byKind(games) {
 }
 
 // One AI security game's history: best, games, and lessons weakest first.
-function SecurityStats({ slug, games }) {
+function DeckStats({ slug, games }) {
   const best = Math.max(...games.map((g) => g.score));
   const recent = games.slice(0, 10);
   const lessons = {};
@@ -41,8 +42,8 @@ function SecurityStats({ slug, games }) {
   return (
     <div className="card">
       <div className="row">
-        <h3>{SECURITY_GAMES[slug].name}</h3>
-        <Link className="faint" href={SECURITY_GAMES[slug].href}>Play</Link>
+        <h3>{LESSON_GAMES[slug].name}</h3>
+        <Link className="faint" href={LESSON_GAMES[slug].href}>Play</Link>
       </div>
       <p className="muted" style={{ margin: "4px 0 10px" }}>
         Best <strong className="num">{best}</strong> of {games[0].maxScore} · {games.length} game{games.length > 1 ? "s" : ""} ·
@@ -104,14 +105,19 @@ export default function StatsClient() {
   const [all, setAll] = useState(null);
   useEffect(() => {
     const out = { correlation: loadGames() };
-    for (const slug of Object.keys(SECURITY_GAMES)) out[slug] = loadGames(slug);
+    for (const slug of Object.keys(LESSON_GAMES)) out[slug] = loadGames(slug);
     setAll(out);
   }, []);
   if (all === null) return null;
 
-  const security = Object.keys(SECURITY_GAMES).filter((slug) => slug !== "codename" && all[slug].length > 0);
+  const played = (games) => Object.keys(games).filter((slug) => slug !== "codename" && all[slug].length > 0);
+  const security = played(SECURITY_GAMES);
+  const parts = GUIDES.filter((g) => g.id !== "ai-security")
+    .map((g) => ({ ...g, slugs: played(g.games) }))
+    .filter((g) => g.slugs.length > 0);
+  const data = parts.flatMap((g) => g.slugs);
   const codename = all.codename || [];
-  if (all.correlation.length === 0 && security.length === 0 && codename.length === 0) {
+  if (all.correlation.length === 0 && security.length === 0 && data.length === 0 && codename.length === 0) {
     return (
       <div className="intro">
         <h1>My stats</h1>
@@ -132,10 +138,16 @@ export default function StatsClient() {
       {(security.length > 0 || codename.length > 0) && (
         <>
           <h2 style={{ fontSize: "1.2rem", marginTop: 8 }}>AI security</h2>
-          {security.map((slug) => <SecurityStats key={slug} slug={slug} games={all[slug]} />)}
+          {security.map((slug) => <DeckStats key={slug} slug={slug} games={all[slug]} />)}
           {codename.length > 0 && <CodenameStats games={codename} />}
         </>
       )}
+      {parts.map((g) => (
+        <section key={g.id} className="guide-part">
+          <h2 style={{ fontSize: "1.2rem", marginTop: 8 }}>{g.title}</h2>
+          {g.slugs.map((slug) => <DeckStats key={slug} slug={slug} games={all[slug]} />)}
+        </section>
+      ))}
       {all.correlation.length > 0 && <CorrelationStats games={all.correlation} />}
     </div>
   );

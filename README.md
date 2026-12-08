@@ -20,6 +20,27 @@ talk a simulated helpdesk bot out of a secret across six levels of
 defences; no API key, it's scripted). Each round ends with what to look for
 next time, and `/field-guide` collects every lesson.
 
+Since v0.4.0 the games are organised into **12 pillars**, the DAMA wheel
+plus AI and analytics: AI security, data strategy, governance, security,
+architecture, modeling, engineering, quality, analytics, business
+analytics, visualisation, and data science and machine learning. Each
+pillar has its own games and field-guide lessons. v0.4.0 added Stat or
+Spin, Chart Crimes, Hallucination Hunt and Install or Not, seven hands-on
+games (Pipeline Order: put a data job's steps in a safe order; Grant It: set each dataset's access for a job; Build the Query: fill a SQL query's slots and watch it run; Bad Rows: tap the rows you wouldn't trust; Cost Dial: drag a
+model's threshold to the cheapest line; Redraw It: fix a misleading chart
+with its own settings; Value or Effort: sort a team's requests into quick
+wins, big bets, fill-ins and money pits), plus forty-seven
+scenario games on a shared quiz engine, at least three per pillar (for
+example Jailbreak Spotter, Real or Fake?, Breach Drill, Slow and Pricey,
+Fact or Dimension?, Schema Change, Root Cause, SQL Bug Hunt, Unit
+Economics, Fix This Chart, Set the Threshold, Make It Stick, Drift Watch,
+Profile It, Target Gaming, Catalogue Detective, Share Link Audit, Agent
+Permissions, History Keeper, Build or Buy?, Lineage Trace, Colour Check,
+Calibration Check, Prioritise It, Say the Point; the hub lists
+them all), a daily
+puzzle with streaks, learning paths with a printable certificate, and a
+practice mode for each correlation trap.
+
 ## Stack
 
 Next.js 16.4.6 (exact pin), React 19.3.1, plain JavaScript and CSS, Node 26

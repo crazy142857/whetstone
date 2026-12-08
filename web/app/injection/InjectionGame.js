@@ -4,7 +4,7 @@ import { useState } from "react";
 import DeckGame, { LessonCard, RoundResult } from "@/components/DeckGame";
 import { byId, dealInjection, scoreInjection } from "@/lib/injection/score";
 
-function Round({ item, onScored, onNext, isLast }) {
+export function InjectionRound({ item, onScored, onNext, isLast }) {
   const [flagged, setFlagged] = useState(() => new Set());
   const [result, setResult] = useState(null);
 
@@ -110,7 +110,7 @@ export default function InjectionGame({ challengeSeed }) {
       intro={intro}
       deal={dealInjection}
       getItem={getItem}
-      Round={Round}
+      Round={InjectionRound}
       challengeSeed={challengeSeed}
     />
   );

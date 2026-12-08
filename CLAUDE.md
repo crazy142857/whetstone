@@ -22,8 +22,44 @@ separate app and repo; don't share code between them. Original games only.
   localStorage (`lib/client/history.js`, every access in try/catch).
   Privacy comes from Cloudflare Access on the hostname. When a leaderboard
   needs identity, use Access's JWT (see ROADMAP.md), not a home-made login.
-- **The hub is `lib/games.js`.** A new game is an entry there plus its own
-  route under `app/`; keep its logic pure in `lib/<game>/` with unit tests.
+- **The hub is `lib/games.js`.** Games sit under one of 12 `PILLARS`
+  (Ivan, 2026-12-08: AI security is one pillar of many; the others follow
+  the DAMA wheel plus analytics and ML). A hand-made game is an entry in
+  `HAND_MADE` plus its own route under `app/`; keep its logic pure in
+  `lib/<game>/` with unit tests. The hub, field guide (`lib/lessons.js`
+  `GUIDES`), stats, daily puzzle and paths all read from there, so a
+  pillar with no games simply doesn't show.
+- **Scenario games use the quiz engine** (`lib/quiz/`, v0.4.0): one file
+  per game in `lib/quiz/games/` (`const GAME = {...}; export default GAME;`,
+  lint forbids an anonymous default export) plus a line in
+  `lib/quiz/index.js`. The route `/[quiz]`, hub card, lessons, daily rounds
+  and e2e coverage come from that list. `tests/quiz.test.mjs` checks every
+  game: at least 10 scenarios, every lesson taught, the right answer in at
+  least 3 different positions, lesson ids unique across all games, slugs
+  that don't clash with a folder under `app/`. A `table` may carry a `note`
+  (one line shown under it). A game with `noneLabel`
+  ("Nothing wrong") needs a `fair: true` lesson whose rounds have no right
+  option. Put the arithmetic in the `why` so a reader can check it.
+- **Hands-on deck games** (v0.4.0) use `DeckGame` with their own Round:
+  Bad Rows (`lib/rows/`, tap rows; a duplicate names its original with
+  `dupOf` and either copy counts), Cost Dial (`lib/costdial/`, cases are
+  generated from the scenario's *id*, never a seed, so the chart is the
+  same everywhere; the cost stays hidden until the player locks in) and
+  Redraw It (`lib/redraw/`, each control's options are patches onto a
+  `components/Chart.js` spec; "either is fine" controls aren't scored) and
+  Build the Query (`lib/query/`: a tiny SQL engine, `runQuery`, that keeps
+  SQL's NULL, join and COUNT rules; a round is right when its result
+  matches the answer's, so equivalent queries count) and Grant It
+  (`lib/grant/`: set each dataset to None/Masked/Read/Edit; scored per
+  item, and some items need *more* access than they start with) and
+  Pipeline Order (`lib/order/`: arrange steps with arrows; scored by the
+  share of "a before b" rules kept, and the steps as listed in the file
+  must be a safe order, which the test checks) and Value or Effort
+  (`lib/valueeffort/`: sort a team's requests into Quick win, Big bet,
+  Fill-in or Money pit; nothing starts sorted, so the lock-in button waits
+  until every item has a box, and the e2e daily loop places them first).
+  Their lessons are merged into `ALL_LESSONS` in `lib/lessons.js`, and
+  each is in the daily pool (`lib/daily.js` plus `DailyGame`'s ROUNDS).
 - **Seeded games share `lib/rng.js`.** Guess the Correlation+ is seeded: the same
   seed and round number always give the same round, which challenge links
   rely on (and a daily puzzle will). Don't use `Math.random()` inside round
