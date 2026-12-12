@@ -33,9 +33,9 @@ const pillarPath = (pillar, id, title, blurb, games) => ({
 // quality" and get a certificate back. Never reorder or drop a step of a
 // path people may be part-way through; add a new path instead.
 export const PILLAR_PATHS = [
-  pillarPath("ai-security", "pillar-ai-security", "AI security", "Injection, leaks, jailbreaks, AI-written fraud and agents with too much power: the risks of using AI at work, one game each.", ["jailbreak", "real-or-fake", "agent-permissions", "rollout", "install"]),
-  pillarPath("strategy", "pillar-strategy", "Data strategy", "Choosing data work worth doing, ranking requests, showing the value and making changes stick.", ["worth-it", "prioritise-it", "value-effort", "show-the-value", "make-it-stick"]),
-  pillarPath("governance", "pillar-governance", "Data governance", "Who decides, what a number means, how long to keep data and which table to trust.", ["governance", "definitions", "keep-or-delete", "catalogue-detective"]),
+  pillarPath("ai-security", "pillar-ai-security", "AI security", "Injection, leaks, jailbreaks, AI-written fraud and agents with too much power: the risks of using AI at work, one game each.", ["jailbreak", "real-or-fake", "agent-permissions", "poisoned-library", "rollout", "install"]),
+  pillarPath("strategy", "pillar-strategy", "Data strategy", "Choosing data work worth doing, ranking requests, showing the value and making changes stick.", ["worth-it", "product-canvas", "prioritise-it", "value-effort", "show-the-value", "make-it-stick"]),
+  pillarPath("governance", "pillar-governance", "Data governance", "Who decides, what a number means, how long to keep data and which table to trust.", ["governance", "who-owns-it", "definitions", "keep-or-delete", "catalogue-detective"]),
   pillarPath("security", "pillar-security", "Data security", "Access that fits the job, sharing without leaking, anonymising properly and the first hours of an incident.", ["access", "grant", "share-link-audit", "anonymous", "breach-drill"]),
   pillarPath("architecture", "pillar-architecture", "Data architecture", "Where data should live, batch or streaming, slow and expensive queries, and when to build or buy.", ["blueprint", "batch-or-stream", "slow-and-pricey", "build-or-buy"]),
   pillarPath("modeling", "pillar-modeling", "Data modeling", "Grain, joins that multiply rows, facts and dimensions, and keeping history when things change.", ["grain", "joins", "star-schema", "history-keeper"]),

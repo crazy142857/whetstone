@@ -77,6 +77,12 @@ export const LESSON_OWASP = {
   "agent-untrusted-input": "LLM01",
   "agent-limits": "LLM10",
   "agent-fine": "LLM06",
+  "pk-planted": "LLM04",
+  "pk-stale": "LLM04",
+  "pk-access": "LLM08",
+  "pk-lookalike": "LLM08",
+  "pk-feedback": "LLM04",
+  "pk-safe": "LLM08",
 };
 
 // AI security lessons about people being fooled by AI-made content (fraud,
