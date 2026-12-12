@@ -606,6 +606,9 @@ try {
   await page.screenshot({ path: `${SHOTS}/field-guide.png`, fullPage: true });
   await page.goto(BASE + "/stats");
   await page.getByRole("heading", { name: "Leak Check" }).waitFor();
+  for (const b of ["First game", "Sampler", "Collector", "Coffee break", "Explorer"]) {
+    await page.getByTestId("badges").locator(".badge.earned", { hasText: b }).waitFor();
+  }
   await page.screenshot({ path: `${SHOTS}/stats-all.png`, fullPage: true });
   await page.goto(BASE + "/");
   await page.screenshot({ path: `${SHOTS}/hub-full.png`, fullPage: true });
