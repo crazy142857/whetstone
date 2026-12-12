@@ -220,6 +220,19 @@ const HAND_MADE = [
     ],
   },
   {
+    pillar: "architecture",
+    games: [
+      {
+        slug: "build-the-flow",
+        href: "/build-the-flow",
+        name: "Build the Flow",
+        blurb:
+          "A brief from the business: how fresh, how much, who may see it. Pick how the data gets in, where it lives and how it reaches people, then check your design against the brief.",
+        status: "live",
+      },
+    ],
+  },
+  {
     pillar: "security",
     games: [
       {

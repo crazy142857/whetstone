@@ -521,3 +521,8 @@ button.chip { font: inherit; font-size: 0.9rem; cursor: pointer; }
 .star-questions { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 4px; }
 .star-questions .good { color: var(--good); }
 .star-questions .bad { color: var(--bad); }
+
+/* Build the Flow */
+.flow { display: grid; gap: 12px; margin-top: 10px; }
+.flow-stage { border-left: 3px solid var(--accent); padding-left: 12px; }
+.flow-options .btn { text-align: left; }
