@@ -77,6 +77,14 @@ const HAND_MADE = [
     pillar: "ai-security",
     games: [
       {
+        slug: "agent-setup",
+        href: "/agent-setup",
+        name: "Set Up the Agent",
+        blurb:
+          "An AI agent with full access to email, files and payments. Turn each tool down to what the job needs, then watch its day, including the instructions slipped into what it reads.",
+        status: "live",
+      },
+      {
         slug: "injection",
         href: "/injection",
         name: "Spot the Injection",

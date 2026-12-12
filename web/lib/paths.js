@@ -14,7 +14,7 @@ import { GAMES } from "./games.js";
 
 // The bar for a "score" step: 600 of 800 for the 8-round games, and a bit
 // lower for the 6-round hands-on games, where partial credit is common.
-const HANDS_ON_MIN = { grant: 450, "pipeline-order": 450, "value-effort": 450, "build-query": 400, "cost-dial": 400, redraw: 400, "fix-the-rule": 400, "feature-or-leak": 400, declutter: 400, "write-the-query": 400, "phishing-inbox": 400 };
+const HANDS_ON_MIN = { grant: 450, "pipeline-order": 450, "value-effort": 450, "build-query": 400, "cost-dial": 400, redraw: 400, "fix-the-rule": 400, "feature-or-leak": 400, declutter: 400, "write-the-query": 400, "phishing-inbox": 400, "agent-setup": 400 };
 const nameOf = (slug) => GAMES.find((g) => g.slug === slug)?.name || slug;
 const scoreStep = (game) => {
   const min = HANDS_ON_MIN[game] ?? 600;
@@ -33,7 +33,7 @@ const pillarPath = (pillar, id, title, blurb, games) => ({
 // quality" and get a certificate back. Never reorder or drop a step of a
 // path people may be part-way through; add a new path instead.
 export const PILLAR_PATHS = [
-  pillarPath("ai-security", "pillar-ai-security", "AI security", "Injection, leaks, jailbreaks, AI-written fraud and agents with too much power: the risks of using AI at work, one game each.", ["jailbreak", "real-or-fake", "agent-permissions", "poisoned-library", "rollout", "install"]),
+  pillarPath("ai-security", "pillar-ai-security", "AI security", "Injection, leaks, jailbreaks, AI-written fraud and agents with too much power: the risks of using AI at work, one game each.", ["jailbreak", "real-or-fake", "agent-permissions", "agent-setup", "poisoned-library", "rollout", "install"]),
   pillarPath("strategy", "pillar-strategy", "Data strategy", "Choosing data work worth doing, ranking requests, showing the value and making changes stick.", ["worth-it", "product-canvas", "prioritise-it", "value-effort", "show-the-value", "make-it-stick"]),
   pillarPath("governance", "pillar-governance", "Data governance", "Who decides, what a number means, how long to keep data and which table to trust.", ["governance", "who-owns-it", "definitions", "keep-or-delete", "catalogue-detective"]),
   pillarPath("security", "pillar-security", "Data security", "Access that fits the job, sharing without leaking, anonymising properly and the first hours of an incident.", ["access", "grant", "phishing-inbox", "share-link-audit", "anonymous", "breach-drill"]),

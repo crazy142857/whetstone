@@ -22,6 +22,8 @@ import { dealBoxes, byId as boxById, rightBoxes, scoreBoxes } from "../lib/value
 import { dealRules, byId as ruleById } from "../lib/fixrule/score.js";
 import { dealSql, byId as sqlById } from "../lib/sqlfree/score.js";
 import { dealPhish, byId as phishById, rightChoices as rightMail, scorePhish } from "../lib/phish/score.js";
+import { dealSetup, byId as setupById } from "../lib/agentsetup/score.js";
+import { bestLevels as bestSetup, scoreSetup, startLevels as fullSetup } from "../lib/agentsetup/engine.js";
 import { dealDeclutter, byId as dashById, rightChoices as rightTiles, scoreDeclutter } from "../lib/declutter/score.js";
 import { dealFeatures, byId as featById, rightChoices as rightFeats, startChoices as startFeats, scoreFeatures } from "../lib/features/score.js";
 import { rightChoices as rightRules, scoreRules, flagged as ruleFlags } from "../lib/fixrule/engine.js";
@@ -489,6 +491,25 @@ try {
   const share = await page.getByTestId("share-card").textContent();
   assert.ok(share.startsWith(`Whetstone · Phishing Inbox: ${phishPoints} of 600`) && share.includes(`/phishing-inbox?seed=${sseed}`), "share card");
 
+  // Set Up the Agent: round 1 runs with full access, the rest with the
+  // lowest safe setup (every tool starts at Full, index 3).
+  await page.goto(`${BASE}/agent-setup?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  let setupPoints = 0;
+  for (const [i, id] of dealSetup(sseed).entries()) {
+    const s = setupById[id];
+    const lv = i === 0 ? fullSetup(s) : bestSetup(s);
+    for (const [k, l] of lv.entries()) if (l !== 3) await page.getByTestId(`tool-${k}-${l}`).click();
+    await page.getByRole("button", { name: "Run the day" }).click();
+    await page.getByTestId("verdict").waitFor();
+    assert.equal(await page.getByTestId("agent-task").count(), s.tasks.length);
+    setupPoints += scoreSetup(s, lv).points;
+    if (i === 0) await page.screenshot({ path: `${SHOTS}/agent-setup-reveal.png`, fullPage: true });
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith(`${setupPoints} `), "agent-setup score");
+
   // Pipeline Order: round 1 runs the shuffled order, the rest are moved
   // into the steps' listed (safe) order with the arrow buttons.
   await page.goto(`${BASE}/pipeline-order?seed=${sseed}`);
@@ -729,6 +750,13 @@ try {
     await phone.getByTestId("verdict").waitFor();
     await phone.screenshot({ path: `${SHOTS}/phone-phishing-reveal.png`, fullPage: true });
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: phishing-inbox");
+    await phone.goto(`${BASE}/agent-setup?seed=${sseed}`);
+    await phone.getByRole("button", { name: "Play the challenge" }).click();
+    await phone.screenshot({ path: `${SHOTS}/phone-agent-setup.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: agent-setup");
+    await phone.getByRole("button", { name: "Run the day" }).click();
+    await phone.getByTestId("verdict").waitFor();
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: agent-setup reveal");
     await phone.goto(`${BASE}/pipeline-order?seed=${sseed}`);
     await phone.getByRole("button", { name: "Play the challenge" }).click();
     await phone.getByRole("button", { name: "Run it in this order" }).click();

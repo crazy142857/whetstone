@@ -14,6 +14,7 @@ import { QUERY_LESSONS } from "../lib/query/scenarios.js";
 import { GRANT_LESSONS } from "../lib/grant/scenarios.js";
 import { ORDER_LESSONS } from "../lib/order/scenarios.js";
 import { VE_LESSONS } from "../lib/valueeffort/scenarios.js";
+import { SETUP_LESSONS } from "../lib/agentsetup/scenarios.js";
 import { PHISH_LESSONS } from "../lib/phish/scenarios.js";
 import { SQL_LESSONS } from "../lib/sqlfree/scenarios.js";
 import { DECLUTTER_LESSONS } from "../lib/declutter/scenarios.js";
@@ -27,7 +28,7 @@ const SEEDS = Array.from({ length: 50 }, (_, i) => `s${i}`);
 const unique = (list) => new Set(list).size === list.length;
 
 test("lessons: one id space, every lesson's game is listed, every game has a guide", () => {
-  const lists = [Object.keys(SEC), Object.keys(DATA_LESSONS), Object.keys(ROW_LESSONS), Object.keys(DIAL_LESSONS), Object.keys(REDRAW_LESSONS), Object.keys(QUERY_LESSONS), Object.keys(GRANT_LESSONS), Object.keys(ORDER_LESSONS), Object.keys(VE_LESSONS), Object.keys(PHISH_LESSONS), Object.keys(SQL_LESSONS), Object.keys(DECLUTTER_LESSONS), Object.keys(RULE_LESSONS), Object.keys(FEATURE_LESSONS), ...QUIZZES.map((q) => Object.keys(q.lessons))];
+  const lists = [Object.keys(SEC), Object.keys(DATA_LESSONS), Object.keys(ROW_LESSONS), Object.keys(DIAL_LESSONS), Object.keys(REDRAW_LESSONS), Object.keys(QUERY_LESSONS), Object.keys(GRANT_LESSONS), Object.keys(ORDER_LESSONS), Object.keys(VE_LESSONS), Object.keys(SETUP_LESSONS), Object.keys(PHISH_LESSONS), Object.keys(SQL_LESSONS), Object.keys(DECLUTTER_LESSONS), Object.keys(RULE_LESSONS), Object.keys(FEATURE_LESSONS), ...QUIZZES.map((q) => Object.keys(q.lessons))];
   const ids = lists.flat();
   assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), [], "lesson id used twice");
   assert.equal(Object.keys(ALL_LESSONS).length, ids.length);

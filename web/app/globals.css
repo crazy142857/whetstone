@@ -503,3 +503,11 @@ button.chip { font: inherit; font-size: 0.9rem; cursor: pointer; }
 .share-card { margin: 0; padding: 12px 14px; background: var(--surface-2); border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.9rem; }
 .footer-links { display: flex; justify-content: center; gap: 16px; margin-bottom: 6px; }
 .footer-links a { color: var(--ink-2); }
+
+/* Set Up the Agent */
+.agent-log { margin: 8px 0 0; padding-left: 1.3em; display: grid; gap: 12px; }
+.agent-log li { padding-left: 4px; }
+.agent-out { margin-top: 2px; }
+.agent-out.good { color: var(--good); }
+.agent-out.bad { color: var(--bad); }
+.pill-warn { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); }
