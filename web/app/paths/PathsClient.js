@@ -13,18 +13,7 @@ const hrefOf = (game) => (game === "daily" ? "/daily" : GAMES.find((g) => g.slug
 export default function PathsClient() {
   const [hist, setHist] = useState(null);
   useEffect(() => setHist(loadPathHistories()), []);
-
-  return (
-    <div className="intro" style={{ maxWidth: 820 }}>
-      <div>
-        <div className="eyebrow">Learning paths</div>
-        <h1 style={{ fontSize: "2rem", marginTop: 4 }}>Train with a goal</h1>
-        <p className="muted" style={{ margin: "6px 0 0" }}>
-          Each path is a few games with a bar to clear in each. Finish them all and print a certificate. Progress counts
-          every game you've played on this device, including ones before you opened this page.
-        </p>
-      </div>
-      {PATHS.map((p) => {
+  const card = (p) => {
         const prog = hist ? pathProgress(p, hist) : null;
         return (
           <section key={p.id} id={p.id} className="card path">
@@ -64,7 +53,23 @@ export default function PathsClient() {
             </div>
           </section>
         );
-      })}
+  };
+
+  return (
+    <div className="intro" style={{ maxWidth: 820 }}>
+      <div>
+        <div className="eyebrow">Learning paths</div>
+        <h1 style={{ fontSize: "2rem", marginTop: 4 }}>Train with a goal</h1>
+        <p className="muted" style={{ margin: "6px 0 0" }}>
+          Each path is a few games with a bar to clear in each. Finish them all and print a certificate. Progress counts
+          every game you've played on this device, including ones before you opened this page.
+        </p>
+      </div>
+      <h2 className="paths-group">Across pillars</h2>
+      {PATHS.filter((p) => !p.pillar).map(card)}
+      <h2 className="paths-group" id="by-pillar">One path per pillar</h2>
+      <p className="muted" style={{ margin: 0 }}>Every game in a pillar, in a sensible order. Good for a manager to assign to someone new to that area.</p>
+      {PATHS.filter((p) => p.pillar).map(card)}
       <p className="faint" style={{ fontSize: "0.85rem", margin: 0 }}>
         Progress is saved in this browser only. Clearing site data or switching devices starts it again.
       </p>

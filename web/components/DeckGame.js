@@ -12,6 +12,7 @@ import Link from "next/link";
 import { randomSeed } from "@/lib/rng";
 import { summarizeDeck } from "@/lib/security/deck";
 import { ALL_LESSONS as LESSONS } from "@/lib/lessons";
+import { shareText } from "@/lib/share";
 import { saveGame, loadGames, bestScore } from "@/lib/client/history";
 
 export function LessonCard({ lesson }) {
@@ -69,7 +70,7 @@ function Intro({ title, skill, children, onStart, challengeSeed, best }) {
   );
 }
 
-function GameOver({ slug, seed, results, onAgain, isBest, extra }) {
+function GameOver({ slug, title, seed, results, onAgain, isBest, extra }) {
   const sum = summarizeDeck(results);
   const [copied, setCopied] = useState(false);
   const lessons = Object.entries(sum.byLesson)
@@ -78,11 +79,12 @@ function GameOver({ slug, seed, results, onAgain, isBest, extra }) {
 
   const copyLink = async () => {
     const url = `${window.location.origin}/${slug}?seed=${seed}`;
+    const text = shareText(title, results, url);
+    setCopied(text);
     try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
+      await navigator.clipboard.writeText(text);
     } catch {
-      window.prompt("Copy this link", url);
+      // Shown on the page below to copy by hand.
     }
   };
 
@@ -118,12 +120,16 @@ function GameOver({ slug, seed, results, onAgain, isBest, extra }) {
       </div>
       <div className="actions">
         <button className="btn btn-primary" onClick={onAgain} autoFocus>Play again</button>
-        <button className="btn" onClick={copyLink}>{copied ? "Link copied" : "Challenge the team"}</button>
+        <button className="btn" onClick={copyLink}>{copied ? "Copied" : "Challenge the team"}</button>
         <Link className="btn" href="/field-guide">Field guide</Link>
       </div>
-      <p className="faint" style={{ margin: 0, fontSize: "0.85rem" }}>
-        "Challenge the team" copies a link to this exact game: same rounds, same order.
-      </p>
+      {copied ? (
+        <pre className="share-card" data-testid="share-card">{copied}</pre>
+      ) : (
+        <p className="faint" style={{ margin: 0, fontSize: "0.85rem" }}>
+          "Challenge the team" copies your score and a link to this exact game (same rounds, same order) to paste in the team chat.
+        </p>
+      )}
     </div>
   );
 }
@@ -194,7 +200,7 @@ export default function DeckGame({ slug, title, skill, intro, deal, getItem, Rou
       </Intro>
     );
   if (phase === "over")
-    return <GameOver slug={slug} seed={seed} results={results} onAgain={again} isBest={isBest} extra={overExtra?.(results, seed)} />;
+    return <GameOver slug={slug} title={title} seed={seed} results={results} onAgain={again} isBest={isBest} extra={overExtra?.(results, seed)} />;
 
   const score = results.reduce((s, r) => s + r.points, 0);
   return (

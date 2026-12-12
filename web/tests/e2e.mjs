@@ -19,11 +19,18 @@ import { dealDial, byId as dialById, costCurve } from "../lib/costdial/engine.js
 import { dealQuery, byId as queryById, startChoices as queryStart } from "../lib/query/score.js";
 import { dealGrant, byId as grantById, rightLevels, startLevels } from "../lib/grant/score.js";
 import { dealBoxes, byId as boxById, rightBoxes, scoreBoxes } from "../lib/valueeffort/score.js";
+import { dealRules, byId as ruleById } from "../lib/fixrule/score.js";
+import { dealSql, byId as sqlById } from "../lib/sqlfree/score.js";
+import { dealPhish, byId as phishById, rightChoices as rightMail, scorePhish } from "../lib/phish/score.js";
+import { dealDeclutter, byId as dashById, rightChoices as rightTiles, scoreDeclutter } from "../lib/declutter/score.js";
+import { dealFeatures, byId as featById, rightChoices as rightFeats, startChoices as startFeats, scoreFeatures } from "../lib/features/score.js";
+import { rightChoices as rightRules, scoreRules, flagged as ruleFlags } from "../lib/fixrule/engine.js";
 import { dealOrder, byId as orderById } from "../lib/order/score.js";
 import { dealRedraw, byId as redrawById, rightChoices, startChoices, scoreRedraw } from "../lib/redraw/engine.js";
 import { dealInstall, byId as insById } from "../lib/install/score.js";
 import { CHOICE_LABELS as INSTALL_LABELS } from "../lib/install/scenarios.js";
-import { dailyDeck, dateKey } from "../lib/daily.js";
+import { dailyDeck, dateKey, dailyItem } from "../lib/daily.js";
+import { reviewDeck, syncMisses, emptyState } from "../lib/review/schedule.js";
 import { PRACTICE_ROUNDS } from "../lib/correlation/practice.js";
 import { QUIZZES } from "../lib/quiz/index.js";
 import { dealQuiz, answerOf as quizAnswer } from "../lib/quiz/engine.js";
@@ -384,6 +391,104 @@ try {
   await page.getByText("Your takeaways").waitFor();
   assert.ok((await page.locator("h1").textContent()).startsWith(`${boxPoints} `), "value-effort score");
 
+  // Fix the Rule: rows light up as checks change; round 1 runs with every
+  // check off, the rest with the right ones.
+  await page.goto(`${BASE}/fix-the-rule?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  let rulePoints = 0;
+  for (const [i, id] of dealRules(sseed).entries()) {
+    const s = ruleById[id];
+    const ch = i === 0 ? s.rules.map(() => 0) : rightRules(s);
+    for (const [k, o] of ch.entries()) await page.getByTestId(`rule-${k}-${o}`).click();
+    const want = ruleFlags(s, ch);
+    for (const [r, f] of want.entries()) assert.equal(await page.getByTestId(`frow-${r}`).getAttribute("data-flagged"), String(f), `${id} row ${r} lit`);
+    await page.getByRole("button", { name: "Run these checks" }).click();
+    await page.getByTestId("verdict").waitFor();
+    rulePoints += scoreRules(s, ch).points;
+    if (i === 1) await page.screenshot({ path: `${SHOTS}/fix-the-rule-reveal.png`, fullPage: true });
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith(`${rulePoints} `), "fix-the-rule score");
+
+  // Feature or Leak: round 1 trains on the full draft, the rest decide right.
+  await page.goto(`${BASE}/feature-or-leak?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  let featPoints = 0;
+  for (const [i, id] of dealFeatures(sseed).entries()) {
+    const s = featById[id];
+    const ch = i === 0 ? startFeats(s) : rightFeats(s);
+    for (const [k, c] of ch.entries()) await page.getByTestId(`feat-${k}-${c}`).click();
+    await page.getByRole("button", { name: /^Train with \d+ features?$/ }).click();
+    await page.getByTestId("verdict").waitFor();
+    featPoints += scoreFeatures(s, ch).points;
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith(`${featPoints} `), "feature-or-leak score");
+
+  // Dashboard Declutter: round 1 publishes as is, the rest remove the right
+  // tiles (every tile starts kept, so a click removes it).
+  await page.goto(`${BASE}/declutter?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  let dashPoints = 0;
+  for (const [i, id] of dealDeclutter(sseed).entries()) {
+    const s = dashById[id];
+    const ch = i === 0 ? s.tiles.map(() => 0) : rightTiles(s);
+    for (const [k, c] of ch.entries()) if (c === 1) await page.getByTestId(`tile-${k}`).click();
+    await page.getByRole("button", { name: /^Publish with \d+ tiles?$/ }).click();
+    await page.getByTestId("verdict").waitFor();
+    dashPoints += scoreDeclutter(s, ch).points;
+    if (i === 1) await page.screenshot({ path: `${SHOTS}/declutter-reveal.png`, fullPage: true });
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith(`${dashPoints} `), "declutter score");
+
+  // Write the Query: round 1 checks the trap first (wrong, a try used), then
+  // the answer (60); the rest check the answer first time (100).
+  await page.goto(`${BASE}/write-the-query?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  let sqlPoints = 0;
+  for (const [i, id] of dealSql(sseed).entries()) {
+    const s = sqlById[id];
+    const check = page.getByRole("button", { name: "Check my answer" });
+    await check.and(page.locator(":enabled")).waitFor();
+    if (i === 0) {
+      await page.getByTestId("sql-input").fill(s.trap);
+      await check.click();
+      await page.getByTestId("sql-note").waitFor();
+    }
+    await page.getByTestId("sql-input").fill(s.answer);
+    await check.click();
+    await page.getByTestId("verdict").waitFor();
+    sqlPoints += i === 0 ? 60 : 100;
+    if (i === 0) await page.screenshot({ path: `${SHOTS}/write-the-query-reveal.png`, fullPage: true });
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith(`${sqlPoints} `), "write-the-query score");
+
+  // Phishing Inbox: round 1 reports nothing, the rest report the fakes.
+  await page.goto(`${BASE}/phishing-inbox?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  let phishPoints = 0;
+  for (const [i, id] of dealPhish(sseed).entries()) {
+    const s = phishById[id];
+    const ch = i === 0 ? s.emails.map(() => 0) : rightMail(s);
+    for (const [k, c] of ch.entries()) if (c === 1) await page.getByTestId(`report-${k}`).click();
+    await page.getByRole("button", { name: /^Done: \d+ reported$/ }).click();
+    await page.getByTestId("verdict").waitFor();
+    phishPoints += scorePhish(s, ch).points;
+    if (i === 1) await page.screenshot({ path: `${SHOTS}/phishing-reveal.png`, fullPage: true });
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith(`${phishPoints} `), "phishing score");
+  await page.getByRole("button", { name: "Challenge the team" }).click();
+  const share = await page.getByTestId("share-card").textContent();
+  assert.ok(share.startsWith(`Whetstone · Phishing Inbox: ${phishPoints} of 600`) && share.includes(`/phishing-inbox?seed=${sseed}`), "share card");
+
   // Pipeline Order: round 1 runs the shuffled order, the rest are moved
   // into the steps' listed (safe) order with the arrow buttons.
   await page.goto(`${BASE}/pipeline-order?seed=${sseed}`);
@@ -451,6 +556,35 @@ try {
   await page.goto(`${BASE}/daily`);
   await page.getByText(/^Done: \d+ of 500\./).waitFor();
 
+  // Spaced review: a lesson missed three days ago is due today; the hub says
+  // so, and a right answer pushes it back a few days.
+  const missedAt = new Date(Date.now() - 3 * 86400e3).toISOString();
+  const missRec = { at: missedAt, seed: "old", score: 0, rounds: 1, maxScore: 100, perfect: 0, byLesson: { "fc-season": { rounds: 1, points: 0 } } };
+  await page.evaluate((rec) => {
+    localStorage.removeItem("whetstone:review");
+    localStorage.setItem("whetstone:forecast-or-fantasy:games", JSON.stringify([rec]));
+  }, missRec);
+  await page.goto(BASE + "/");
+  await page.getByTestId("review-banner").getByText("1 weak spot to review").waitFor();
+  await page.goto(`${BASE}/review`);
+  await page.getByTestId("review-due").getByText("Seasons repeat").waitFor();
+  const [revKey] = reviewDeck(syncMisses(emptyState(), { "forecast-or-fantasy": [missRec] }), dateKey());
+  const revItem = dailyItem(revKey);
+  const { answerOf } = await import("../lib/quiz/engine.js");
+  const { QUIZ_BY_SLUG } = await import("../lib/quiz/index.js");
+  const revAns = answerOf(revItem);
+  const revLabel = revAns === -1 ? QUIZ_BY_SLUG[revItem.quiz].noneLabel : revItem.options[revAns].t;
+  await page.getByRole("button", { name: "Start" }).click();
+  await page.locator(".panel .options .btn", { hasText: revLabel }).first().click();
+  await page.getByTestId("verdict").waitFor();
+  await page.getByRole("button", { name: /See results/ }).click();
+  await page.getByText(/Seasons repeat:/).waitFor();
+  await page.getByText(/back on /).waitFor();
+  await page.screenshot({ path: `${SHOTS}/review-over.png`, fullPage: true });
+  await page.goto(`${BASE}/review`);
+  await page.getByText("Nothing due today.").waitFor();
+  await page.getByText("Coming back").waitFor();
+
   // Correlation practice: ten rounds of one kind, no lives, saved apart.
   await page.goto(`${BASE}/correlation?practice=simpson&seed=e2e-practice`);
   await page.getByRole("button", { name: "Start practice" }).click();
@@ -469,12 +603,21 @@ try {
   await page.screenshot({ path: `${SHOTS}/paths.png`, fullPage: true });
   assert.ok((await page.locator(".steps li.done").count()) >= 5, "paths tick off played games");
 
+  await page.goto(BASE + "/glossary");
+  await page.getByRole("heading", { name: "Glossary" }).waitFor();
+  const allTerms = await page.getByTestId("glossary-term").count();
+  await page.getByTestId("glossary-search").fill("left join");
+  assert.equal(await page.getByTestId("glossary-term").count(), 1, "glossary search");
+  assert.ok(allTerms > 50, "glossary terms");
   await page.goto(BASE + "/field-guide");
   await page.getByRole("heading", { name: "Field guide" }).waitFor();
   assert.ok((await page.getByText(/^Met · /).count()) > 0, "field guide shows lessons met");
   await page.screenshot({ path: `${SHOTS}/field-guide.png`, fullPage: true });
   await page.goto(BASE + "/stats");
   await page.getByRole("heading", { name: "Leak Check" }).waitFor();
+  for (const b of ["First game", "Sampler", "Collector", "Coffee break", "Explorer"]) {
+    await page.getByTestId("badges").locator(".badge.earned", { hasText: b }).waitFor();
+  }
   await page.screenshot({ path: `${SHOTS}/stats-all.png`, fullPage: true });
   await page.goto(BASE + "/");
   await page.screenshot({ path: `${SHOTS}/hub-full.png`, fullPage: true });
@@ -495,13 +638,13 @@ try {
   await phone.locator(".bubble.you").waitFor();
   await phone.screenshot({ path: `${SHOTS}/phone-codename.png`, fullPage: true });
   assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: codename");
-  for (const slug of ["paths", "field-guide", "daily"]) {
+  for (const slug of ["paths", "field-guide", "daily", "glossary", "review", "teams"]) {
     await phone.goto(`${BASE}/${slug}`);
     await phone.waitForTimeout(300);
     await phone.screenshot({ path: `${SHOTS}/phone-${slug}.png`, fullPage: true });
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, `phone scroll: ${slug}`);
   }
-  for (const slug of ["spin", "charts", "hallucination", "install", "grain", "kpi", "dirty-data", "pick-chart", "joins", "funnel", "anonymous", "jailbreak", "unit-economics", "slow-and-pricey", "schema-change", "profile-it", "catalogue-detective", "share-link-audit", "lineage-trace", "agent-permissions", "calibration-check", "say-the-point"]) {
+  for (const slug of ["spin", "charts", "hallucination", "install", "grain", "kpi", "dirty-data", "pick-chart", "joins", "funnel", "anonymous", "jailbreak", "unit-economics", "slow-and-pricey", "schema-change", "profile-it", "catalogue-detective", "share-link-audit", "lineage-trace", "agent-permissions", "calibration-check", "say-the-point", "forecast-or-fantasy", "poisoned-library", "who-owns-it", "product-canvas"]) {
     await phone.goto(`${BASE}/${slug}?seed=${sseed}`);
     await phone.getByRole("button", { name: "Play the challenge" }).click();
     await phone.locator(".panel").first().waitFor();
@@ -554,6 +697,38 @@ try {
     await phone.getByTestId("verdict").waitFor();
     await phone.screenshot({ path: `${SHOTS}/phone-value-effort-reveal.png`, fullPage: true });
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: value-effort");
+    await phone.goto(`${BASE}/fix-the-rule?seed=${sseed}`);
+    await phone.getByRole("button", { name: "Play the challenge" }).click();
+    await phone.getByRole("button", { name: "Run these checks" }).click();
+    await phone.getByTestId("verdict").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-fix-the-rule-reveal.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: fix-the-rule");
+    await phone.goto(`${BASE}/feature-or-leak?seed=${sseed}`);
+    await phone.getByRole("button", { name: "Play the challenge" }).click();
+    await phone.getByRole("button", { name: /^Train with/ }).click();
+    await phone.getByTestId("verdict").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-feature-or-leak-reveal.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: feature-or-leak");
+    await phone.goto(`${BASE}/declutter?seed=${sseed}`);
+    await phone.getByRole("button", { name: "Play the challenge" }).click();
+    await phone.getByTestId("tile-0").click();
+    await phone.getByRole("button", { name: /^Publish with/ }).click();
+    await phone.getByTestId("verdict").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-declutter-reveal.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: declutter");
+    await phone.goto(`${BASE}/write-the-query?seed=${sseed}`);
+    await phone.getByRole("button", { name: "Play the challenge" }).click();
+    await phone.getByRole("button", { name: "Show me an answer" }).click();
+    await phone.getByTestId("verdict").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-write-the-query-reveal.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: write-the-query");
+    await phone.goto(`${BASE}/phishing-inbox?seed=${sseed}`);
+    await phone.getByRole("button", { name: "Play the challenge" }).click();
+    await phone.getByTestId("report-0").click();
+    await phone.getByRole("button", { name: /^Done:/ }).click();
+    await phone.getByTestId("verdict").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-phishing-reveal.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: phishing-inbox");
     await phone.goto(`${BASE}/pipeline-order?seed=${sseed}`);
     await phone.getByRole("button", { name: "Play the challenge" }).click();
     await phone.getByRole("button", { name: "Run it in this order" }).click();

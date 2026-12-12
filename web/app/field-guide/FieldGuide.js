@@ -59,6 +59,7 @@ export default function FieldGuide() {
           Every lesson from the games in one place: what the trap looks like, and what to do about it.
           {met > 0 && ` You've met ${met} of ${all.length} on this device.`}
         </p>
+        <p style={{ margin: "6px 0 0" }}><Link href="/glossary">Glossary: data and AI words in plain language</Link></p>
         <nav className="guide-nav" aria-label="Parts">
           {GUIDES.map((g) => <a key={g.id} href={`#part-${g.id}`}>{g.title}</a>)}
         </nav>

@@ -10,7 +10,7 @@ ARG GIT_SHA=unknown
 ENV GIT_SHA=$GIT_SHA NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN npx next build
+RUN node scripts/copy-sqljs.mjs && npx next build
 
 FROM node:26-alpine AS run
 WORKDIR /app

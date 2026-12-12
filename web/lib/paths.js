@@ -10,6 +10,43 @@
 //              with an average miss of at most `maxError`
 //   days     - the daily puzzle on at least `min` different days
 
+import { GAMES } from "./games.js";
+
+// The bar for a "score" step: 600 of 800 for the 8-round games, and a bit
+// lower for the 6-round hands-on games, where partial credit is common.
+const HANDS_ON_MIN = { grant: 450, "pipeline-order": 450, "value-effort": 450, "build-query": 400, "cost-dial": 400, redraw: 400, "fix-the-rule": 400, "feature-or-leak": 400, declutter: 400, "write-the-query": 400, "phishing-inbox": 400 };
+const nameOf = (slug) => GAMES.find((g) => g.slug === slug)?.name || slug;
+const scoreStep = (game) => {
+  const min = HANDS_ON_MIN[game] ?? 600;
+  return { game, kind: "score", min, goal: `Score ${min} or more in ${nameOf(game)}` };
+};
+const pillarPath = (pillar, id, title, blurb, games) => ({
+  id,
+  pillar,
+  title,
+  blurb,
+  minutes: games.length * 10,
+  steps: games.map(scoreStep),
+});
+
+// One path per pillar (v0.5.0), so a manager can hand someone "Data
+// quality" and get a certificate back. Never reorder or drop a step of a
+// path people may be part-way through; add a new path instead.
+export const PILLAR_PATHS = [
+  pillarPath("ai-security", "pillar-ai-security", "AI security", "Injection, leaks, jailbreaks, AI-written fraud and agents with too much power: the risks of using AI at work, one game each.", ["jailbreak", "real-or-fake", "agent-permissions", "poisoned-library", "rollout", "install"]),
+  pillarPath("strategy", "pillar-strategy", "Data strategy", "Choosing data work worth doing, ranking requests, showing the value and making changes stick.", ["worth-it", "product-canvas", "prioritise-it", "value-effort", "show-the-value", "make-it-stick"]),
+  pillarPath("governance", "pillar-governance", "Data governance", "Who decides, what a number means, how long to keep data and which table to trust.", ["governance", "who-owns-it", "definitions", "keep-or-delete", "catalogue-detective"]),
+  pillarPath("security", "pillar-security", "Data security", "Access that fits the job, sharing without leaking, anonymising properly and the first hours of an incident.", ["access", "grant", "phishing-inbox", "share-link-audit", "anonymous", "breach-drill"]),
+  pillarPath("architecture", "pillar-architecture", "Data architecture", "Where data should live, batch or streaming, slow and expensive queries, and when to build or buy.", ["blueprint", "batch-or-stream", "slow-and-pricey", "build-or-buy"]),
+  pillarPath("modeling", "pillar-modeling", "Data modeling", "Grain, joins that multiply rows, facts and dimensions, and keeping history when things change.", ["grain", "joins", "star-schema", "history-keeper"]),
+  pillarPath("engineering", "pillar-engineering", "Data engineering", "Pipelines that survive reruns, late files and schema changes, and tracing a wrong number to its source.", ["pipeline", "pipeline-order", "orchestrate", "schema-change", "lineage-trace"]),
+  pillarPath("quality", "pillar-quality", "Data quality", "Spotting bad rows, profiling a column, choosing the right check and fixing problems where they start.", ["dirty-data", "bad-rows", "profile-it", "which-check", "fix-the-rule", "root-cause"]),
+  pillarPath("analytics", "pillar-analytics", "Data analytics", "Statistics that spin, experiments you can trust, SQL that returns the wrong number and honest uncertainty.", ["spin", "ab-test", "sql-bugs", "build-query", "write-the-query", "calibration-check"]),
+  pillarPath("business", "pillar-business", "Business analytics", "KPIs that drive the right behaviour, funnels, unit economics, gamed targets and forecasts that hold up.", ["kpi", "funnel", "unit-economics", "target-gaming", "forecast-or-fantasy"]),
+  pillarPath("visualisation", "pillar-visualisation", "Data visualisation", "Misleading charts, the right chart for the question, colour, and titles that say the point.", ["charts", "pick-chart", "fix-chart", "redraw", "colour-check", "declutter", "say-the-point"]),
+  pillarPath("ml", "pillar-ml", "Data science and machine learning", "Results too good to be true, leaks from the future, thresholds, costs and models that drift.", ["model-check", "leak-hunt", "feature-or-leak", "threshold", "cost-dial", "drift-watch"]),
+];
+
 export const PATHS = [
   {
     id: "ai-safety",
@@ -103,6 +140,8 @@ export const PATHS = [
     steps: [{ game: "daily", kind: "days", min: 5, goal: "Finish the daily puzzle on 5 different days" }],
   },
 ];
+
+PATHS.push(...PILLAR_PATHS);
 
 export const PATH_GAMES = [...new Set(PATHS.flatMap((p) => p.steps.map((s) => s.game)))];
 

@@ -1,37 +1,13 @@
 import Link from "next/link";
 import { SECTIONS } from "@/lib/games";
-import BestScore from "@/components/BestScore";
+import HubGames from "@/components/HubGames";
 import DailyBanner from "@/components/DailyBanner";
 
-function GameCard({ g }) {
-  if (g.status !== "live") {
-    return (
-      <div className="card game-card soon">
-        <div className="row">
-          <span className="pill">Coming later</span>
-        </div>
-        <h2>{g.name}</h2>
-        <p className="muted">{g.blurb}</p>
-      </div>
-    );
-  }
-  return (
-    <div className="card game-card">
-      <div className="row">
-        <span className="pill">{g.skill}</span>
-        <BestScore game={g.slug} />
-      </div>
-      <h2>{g.name}</h2>
-      <p className="muted">{g.blurb}</p>
-      <div>
-        <Link href={g.href} className="btn btn-primary">Play</Link>
-      </div>
-    </div>
-  );
-}
-
-// A pillar with no games yet isn't shown.
-const LIVE = SECTIONS.filter((s) => s.games.length > 0);
+// A pillar with no games yet isn't shown; teasers stay at the bottom.
+const LIVE = SECTIONS.filter((s) => s.pillar)
+  .map((s) => ({ ...s, games: s.games.filter((g) => g.status === "live") }))
+  .filter((s) => s.games.length > 0);
+const SOON = SECTIONS.flatMap((s) => s.games).filter((g) => g.status !== "live");
 
 export default function Hub() {
   return (
@@ -48,24 +24,21 @@ export default function Hub() {
         </p>
       </section>
       <DailyBanner />
-      <nav className="pillar-nav" aria-label="Pillars">
-        {LIVE.filter((s) => s.pillar).map((s) => (
-          <a key={s.pillar} href={`#${s.pillar}`} className="chip">
-            {s.title} <span className="muted">{s.games.length}</span>
-          </a>
-        ))}
-      </nav>
-      {LIVE.map((s) => (
-        <section key={s.title} id={s.pillar} className="hub-section">
-          <div className="section-head">
-            <h2>{s.title}</h2>
-            {s.blurb && <p className="muted">{s.blurb}</p>}
-          </div>
+      <HubGames sections={LIVE} />
+      {SOON.length > 0 && (
+        <section className="hub-section">
+          <div className="section-head"><h2>Coming later</h2></div>
           <div className="games">
-            {s.games.map((g) => <GameCard key={g.slug} g={g} />)}
+            {SOON.map((g) => (
+              <div key={g.slug} className="card game-card soon">
+                <div className="row"><span className="pill">Coming later</span></div>
+                <h2>{g.name}</h2>
+                <p className="muted">{g.blurb}</p>
+              </div>
+            ))}
           </div>
         </section>
-      ))}
+      )}
     </>
   );
 }

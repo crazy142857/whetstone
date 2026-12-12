@@ -6,6 +6,7 @@ import { loadGames } from "@/lib/client/history";
 import { KIND_LABELS } from "@/lib/correlation/rounds";
 import { ALL_LESSONS as LESSONS, LESSON_GAMES, GUIDES } from "@/lib/lessons";
 import { SECURITY_GAMES } from "@/lib/security/lessons";
+import { badgeStatus } from "@/lib/badges";
 
 // Average miss per round type across every saved game, weighted by rounds.
 function byKind(games) {
@@ -106,6 +107,7 @@ export default function StatsClient() {
   useEffect(() => {
     const out = { correlation: loadGames() };
     for (const slug of Object.keys(LESSON_GAMES)) out[slug] = loadGames(slug);
+    for (const slug of ["daily", "review"]) out[slug] = loadGames(slug);
     setAll(out);
   }, []);
   if (all === null) return null;
@@ -134,7 +136,9 @@ export default function StatsClient() {
       <div>
         <h1>My stats</h1>
         <p className="faint" style={{ margin: "4px 0 0", fontSize: "0.85rem" }}>Saved on this device only.</p>
+        <p style={{ margin: "6px 0 0" }}><Link href="/review">Review your weak spots</Link></p>
       </div>
+      <Badges all={all} />
       {(security.length > 0 || codename.length > 0) && (
         <>
           <h2 style={{ fontSize: "1.2rem", marginTop: 8 }}>AI security</h2>
@@ -212,5 +216,31 @@ function CorrelationStats({ games }) {
         </table>
       </div>
     </>
+  );
+}
+
+function Badges({ all }) {
+  const list = badgeStatus(all);
+  const got = list.filter((b) => b.earned).length;
+  return (
+    <section className="card" data-testid="badges">
+      <div className="row" style={{ justifyContent: "space-between" }}>
+        <h2 style={{ fontSize: "1.2rem", margin: 0 }}>Badges</h2>
+        <span className="faint num">{got} of {list.length}</span>
+      </div>
+      <ul className="badges">
+        {[...list.filter((b) => b.earned), ...list.filter((b) => !b.earned)].map((b) => (
+          <li key={b.id} className={`badge${b.earned ? " earned" : ""}`}>
+            <span className="badge-mark" aria-hidden="true">{b.earned ? "★" : "☆"}</span>
+            <span>
+              <strong>{b.name}</strong>
+              <span className="sr-only">{b.earned ? " (earned)" : " (not yet)"}</span>
+              <br />
+              <span className="faint">{b.how}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

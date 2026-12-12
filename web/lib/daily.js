@@ -17,6 +17,10 @@ import { SCENARIOS as QUERY } from "./query/scenarios.js";
 import { SCENARIOS as GRANT } from "./grant/scenarios.js";
 import { SCENARIOS as ORDER } from "./order/scenarios.js";
 import { SCENARIOS as VALUE_EFFORT } from "./valueeffort/scenarios.js";
+import { SCENARIOS as PHISHING_INBOX } from "./phish/scenarios.js";
+import { SCENARIOS as DECLUTTER } from "./declutter/scenarios.js";
+import { SCENARIOS as FIX_THE_RULE } from "./fixrule/scenarios.js";
+import { SCENARIOS as FEATURE_OR_LEAK } from "./features/scenarios.js";
 import { QUIZZES } from "./quiz/index.js";
 import { pillarOfGame } from "./games.js";
 
@@ -38,6 +42,10 @@ export const DAILY_POOL = {
   grant: GRANT,
   "pipeline-order": ORDER,
   "value-effort": VALUE_EFFORT,
+  "phishing-inbox": PHISHING_INBOX,
+  "declutter": DECLUTTER,
+  "fix-the-rule": FIX_THE_RULE,
+  "feature-or-leak": FEATURE_OR_LEAK,
   ...Object.fromEntries(QUIZZES.map((q) => [q.slug, q.scenarios])),
 };
 const QUIZ_SLUGS = new Set(QUIZZES.map((q) => q.slug));

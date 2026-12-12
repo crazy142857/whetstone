@@ -11,6 +11,6 @@ const config = [
       "no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
     },
   },
-  { ignores: [".next/**", "node_modules/**"] },
+  { ignores: [".next/**", "node_modules/**", "public/sqljs/**"] },
 ];
 export default config;

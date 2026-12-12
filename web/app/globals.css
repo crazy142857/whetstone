@@ -4,7 +4,7 @@
   --surface-2: #efece4;
   --ink: #1b2230;
   --ink-2: #4a5466;
-  --ink-3: #7b8597;
+  --ink-3: #5f6878;
   --line: #ddd8cc;
   --stone: #8a97ab;
   --stone-edge: #c9d3e0;
@@ -29,7 +29,7 @@
     --surface-2: #232c3d;
     --ink: #edf0f5;
     --ink-2: #b6bfcd;
-    --ink-3: #8390a4;
+    --ink-3: #95a1b4;
     --line: #2e3a4f;
     --stone: #8a97ab;
     --stone-edge: #c9d3e0;
@@ -98,7 +98,8 @@ button { font: inherit; cursor: pointer; }
 .game-card { display: flex; flex-direction: column; gap: 10px; }
 .game-card h2 { font-size: 1.2rem; }
 .game-card p { margin: 0; flex: 1; }
-.game-card.soon { opacity: 0.7; border-style: dashed; }
+.game-card.soon { border-style: dashed; background: transparent; }
+.game-card.soon h3, .game-card.soon p { color: var(--ink-2); }
 .pill { display: inline-block; font-size: 0.75rem; padding: 2px 10px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); font-weight: 600; }
 .pill-accent { background: var(--accent); color: var(--accent-ink); }
 .game-card .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -381,6 +382,13 @@ a.pill { text-decoration: none; }
 .pillar-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 28px; }
 .chip { display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 0.9rem; background: var(--surface); }
 .chip:hover { border-color: var(--accent); }
+button.chip { font: inherit; font-size: 0.9rem; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.chip[aria-pressed="true"] .muted { color: var(--accent-ink); }
+.hub-filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
+.hub-search { flex: 1 1 240px; min-width: 0; font: inherit; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.hub-select { font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.link-btn { font: inherit; background: none; border: 0; padding: 0; color: var(--ink-2); text-decoration: underline; cursor: pointer; }
 .hub-section { scroll-margin-top: 16px; }
 
 /* Narrow phones: the brand keeps its icon only, so four links fit. */
@@ -445,3 +453,53 @@ a.pill { text-decoration: none; }
 .order-t { overflow-wrap: anywhere; font-size: 0.95rem; }
 .order-btns { display: flex; gap: 4px; }
 .order-btns .btn { padding: 4px 10px; }
+.paths-group { margin: 12px 0 0; font-size: 1.3rem; }
+.code-name { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 600; overflow-wrap: anywhere; }
+.dash { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.dash-tile { width: 100%; text-align: left; font: inherit; color: var(--ink); display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); cursor: pointer; min-height: 96px; }
+.dash-tile:hover:not(:disabled) { border-color: var(--ink-3); }
+.dash-tile:disabled { cursor: default; }
+.dash-tile:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.dash-tile.dash-chart { border-left: 4px solid var(--g0); }
+.dash-tile.dash-kpi { border-left: 4px solid var(--g2); }
+.dash-tile.dash-table { border-left: 4px solid var(--g3); }
+.dash-tile.dash-deco { border-left: 4px solid var(--g1); }
+.dash-tile.removed { opacity: 0.45; border-style: dashed; background: transparent; }
+.dash-tile.removed strong { text-decoration: line-through; }
+.dash-kind { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+@media (max-width: 520px) { .dash { grid-template-columns: 1fr; } }
+.sql-editor { width: 100%; box-sizing: border-box; margin-top: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.95rem; line-height: 1.45; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); resize: vertical; }
+.sql-editor:focus { outline: 3px solid var(--accent); outline-offset: 1px; }
+.sql-schema { margin-top: 6px; font-size: 0.9rem; }
+.sql-schema summary { cursor: pointer; font-weight: 600; }
+.sql-schema ul { margin: 6px 0 0; padding-left: 18px; }
+
+/* Phishing Inbox */
+.inbox { display: grid; gap: 10px; }
+.mail { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface); min-width: 0; }
+.mail.reported { border-color: var(--bad); background: var(--surface-2); }
+.mail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.mail-addr { font-size: 0.85rem; font-weight: 500; color: var(--ink-3); }
+.mail-subject { font-weight: 600; margin-top: 2px; }
+.mail-body { margin: 8px 0 0; }
+.mail-meta { margin: 6px 0 0; font-size: 0.9rem; overflow-wrap: anywhere; }
+.mail-link { color: var(--ink); text-decoration: underline; }
+.btn-small { padding: 6px 12px; font-size: 0.9rem; flex: none; }
+.btn-danger { background: var(--bad); border-color: var(--bad); color: #fff; }
+
+/* Badges (My stats) */
+.badges, .card ul.badges { list-style: none; padding: 0; margin: 14px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.badge { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; opacity: 0.6; min-width: 0; font-size: 0.9rem; }
+.badge.earned { opacity: 1; background: var(--surface-2); }
+.badge-mark { font-size: 1.3rem; line-height: 1; color: var(--accent); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* Glossary */
+.glossary { margin: 0; display: grid; gap: 10px; }
+.glossary-row { border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.glossary dt { font-weight: 700; }
+.glossary dd { margin: 2px 0 0; color: var(--ink-2); }
+@media print { .glossary-row { break-inside: avoid; } .hub-filters { display: none; } }
+.share-card { margin: 0; padding: 12px 14px; background: var(--surface-2); border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.9rem; }
+.footer-links { display: flex; justify-content: center; gap: 16px; margin-bottom: 6px; }
+.footer-links a { color: var(--ink-2); }

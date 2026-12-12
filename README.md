@@ -41,6 +41,19 @@ them all), a daily
 puzzle with streaks, learning paths with a printable certificate, and a
 practice mode for each correlation trap.
 
+v0.5.0 brought it to 74 games. Six new hands-on games: Write the Query
+(type real SQL, run in the browser by sql.js, against a small shop
+database), Fix the Rule (tune data-quality rules until they catch only the
+bad rows), Feature or Leak (pick a model's inputs without leaking the
+answer), Dashboard Declutter (remove what doesn't help the reader),
+Phishing Inbox (report the fakes, leave the real email) and four new
+scenario games: Forecast or Fantasy, Poisoned Library (AI search over
+company documents, OWASP LLM04/LLM08), Who Owns It? and Data Product
+Canvas. Around them: hub search and filters, a learning path per pillar,
+spaced review of weak spots (`/review`), badges on My stats, a glossary
+(`/glossary`), a page for teams (`/teams`), a share card for challenge
+links, and an automatic accessibility check (`npm run test:a11y`).
+
 ## Stack
 
 Next.js 16.4.6 (exact pin), React 19.3.1, plain JavaScript and CSS, Node 26

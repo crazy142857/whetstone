@@ -130,6 +130,14 @@ const HAND_MADE = [
     pillar: "analytics",
     games: [
       {
+        slug: "write-the-query",
+        href: "/write-the-query",
+        name: "Write the Query",
+        blurb:
+          "Real SQL in your browser against a small shop's database. Answer the shop's questions, and dodge the classic traps: cancelled orders, NULLs that hide rows, joins that count an order twice.",
+        status: "live",
+      },
+      {
         slug: "spin",
         href: "/spin",
         name: "Stat or Spin",
@@ -194,6 +202,14 @@ const HAND_MADE = [
     pillar: "security",
     games: [
       {
+        slug: "phishing-inbox",
+        href: "/phishing-inbox",
+        name: "Phishing Inbox",
+        blurb:
+          "Four emails, some real, some not. Read the address, check where the link really goes, and report only the fakes, without crying wolf on the real ones.",
+        status: "live",
+      },
+      {
         slug: "grant",
         href: "/grant",
         name: "Grant It",
@@ -206,6 +222,14 @@ const HAND_MADE = [
   {
     pillar: "visualisation",
     games: [
+      {
+        slug: "declutter",
+        href: "/declutter",
+        name: "Dashboard Declutter",
+        blurb:
+          "A sales manager, a warehouse supervisor, a finance director: each opens a crowded dashboard for one question. Remove the gauges, repeats and 4,000-row tables, and keep the comparison that makes a number readable.",
+        status: "live",
+      },
       {
         slug: "redraw",
         href: "/redraw",
@@ -220,6 +244,14 @@ const HAND_MADE = [
     pillar: "ml",
     games: [
       {
+        slug: "feature-or-leak",
+        href: "/feature-or-leak",
+        name: "Feature or Leak",
+        blurb:
+          "A churn model, a loan score, a fraud check: the draft uses every column. Leave out the ones it won't have when it runs, the answer in disguise and the ones that shouldn't decide. Keep the honest signals.",
+        status: "live",
+      },
+      {
         slug: "cost-dial",
         href: "/cost-dial",
         name: "Cost Dial",
@@ -232,6 +264,14 @@ const HAND_MADE = [
   {
     pillar: "quality",
     games: [
+      {
+        slug: "fix-the-rule",
+        href: "/fix-the-rule",
+        name: "Fix the Rule",
+        blurb:
+          "Switch on and tune the checks that guard a table: catch the negative quantity, the duplicate id and the ship date before the order, without stopping the genuine big order or the valid overseas phone number.",
+        status: "live",
+      },
       {
         slug: "bad-rows",
         href: "/bad-rows",

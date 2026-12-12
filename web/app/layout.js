@@ -35,6 +35,11 @@ export default function RootLayout({ children }) {
         </header>
         <main className="main">{children}</main>
         <footer className="footer">
+          <nav className="footer-links" aria-label="More">
+            <Link href="/teams">For teams</Link>
+            <Link href="/glossary">Glossary</Link>
+            <Link href="/review">Review</Link>
+          </nav>
           Whetstone v{process.env.APP_VERSION}
           {process.env.GIT_SHA && process.env.GIT_SHA !== "unknown" ? ` · ${process.env.GIT_SHA}` : ""}
         </footer>
