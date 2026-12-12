@@ -28,6 +28,7 @@ import { dealStar, byId as starById, rightPlaces as rightStar, scoreStar } from 
 import { dealFlow, byId as flowById } from "../lib/flow/score.js";
 import { bestFlow, scoreFlow } from "../lib/flow/engine.js";
 import { dealTycoon, byId as tycoonById } from "../lib/tycoon/score.js";
+import { dealClassify, byId as classifyById, scoreClassify, rightLabels as classifyRight } from "../lib/classify/score.js";
 import { dealMatch, byId as matchById, scoreMatch, rightCalls, SAME } from "../lib/match/score.js";
 import { bestSet as bestTycoon, scoreTycoon } from "../lib/tycoon/engine.js";
 import { dealDeclutter, byId as dashById, rightChoices as rightTiles, scoreDeclutter } from "../lib/declutter/score.js";
@@ -590,6 +591,24 @@ try {
   await page.getByText("Your takeaways").waitFor();
   assert.ok((await page.locator("h1").textContent()).startsWith(`${matchPoints} `), "match-records score");
 
+  // Classify It: round 1 labels everything Public, the rest are right.
+  await page.goto(`${BASE}/classify-it?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  let classifyPoints = 0;
+  for (const [i, id] of dealClassify(sseed).entries()) {
+    const s = classifyById[id];
+    const labels = i === 0 ? s.docs.map(() => 0) : classifyRight(s);
+    assert.ok(await page.getByRole("button", { name: "Apply the labels" }).isDisabled(), "waits for every file");
+    for (const [k, l] of labels.entries()) await page.getByTestId(`box-${k}-${l}`).click();
+    await page.getByRole("button", { name: "Apply the labels" }).click();
+    await page.getByTestId("verdict").waitFor();
+    classifyPoints += scoreClassify(s, labels).points;
+    if (i === 0) await page.screenshot({ path: `${SHOTS}/classify-it-reveal.png`, fullPage: true });
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith(`${classifyPoints} `), "classify-it score");
+
   // Pipeline Order: round 1 runs the shuffled order, the rest are moved
   // into the steps' listed (safe) order with the arrow buttons.
   await page.goto(`${BASE}/pipeline-order?seed=${sseed}`);
@@ -880,6 +899,13 @@ try {
     await phone.getByTestId("verdict").waitFor();
     await phone.screenshot({ path: `${SHOTS}/phone-match-records-reveal.png`, fullPage: true });
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: match-records");
+    await phone.goto(`${BASE}/classify-it?seed=${sseed}`);
+    await phone.getByRole("button", { name: "Play the challenge" }).click();
+    for (let k = 0; k < 5; k++) await phone.getByTestId(`box-${k}-3`).click();
+    await phone.getByRole("button", { name: "Apply the labels" }).click();
+    await phone.getByTestId("verdict").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-classify-it-reveal.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: classify-it");
     await phone.goto(`${BASE}/correlation?practice=lookalike`);
     await phone.getByRole("button", { name: "Start practice" }).click();
     await phone.getByRole("button", { name: "Lock in" }).click();

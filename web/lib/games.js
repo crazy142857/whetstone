@@ -244,6 +244,14 @@ const HAND_MADE = [
     pillar: "security",
     games: [
       {
+        slug: "classify-it",
+        href: "/classify-it",
+        name: "Classify It",
+        blurb:
+          "Label a team drive Public, Internal, Confidential or Restricted, then see who could have opened each file.",
+        status: "live",
+      },
+      {
         slug: "phishing-inbox",
         href: "/phishing-inbox",
         name: "Phishing Inbox",

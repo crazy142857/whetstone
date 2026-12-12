@@ -544,3 +544,10 @@ button.chip { font: inherit; font-size: 0.9rem; cursor: pointer; }
 .match-pair.right { border-color: var(--good); }
 .match-pair.wrong { border-color: var(--bad); }
 .match-pair .line-note { padding: 0; }
+
+/* Classify It */
+.classify-docs { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.classify-doc { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 8px; }
+.classify-name { overflow-wrap: anywhere; }
+.classify-doc .line-note { padding: 0; margin: 0; }
+.classify-key { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 0.9rem; }
