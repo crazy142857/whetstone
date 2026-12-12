@@ -485,6 +485,9 @@ try {
   }
   await page.getByText("Your takeaways").waitFor();
   assert.ok((await page.locator("h1").textContent()).startsWith(`${phishPoints} `), "phishing score");
+  await page.getByRole("button", { name: "Challenge the team" }).click();
+  const share = await page.getByTestId("share-card").textContent();
+  assert.ok(share.startsWith(`Whetstone · Phishing Inbox: ${phishPoints} of 600`) && share.includes(`/phishing-inbox?seed=${sseed}`), "share card");
 
   // Pipeline Order: round 1 runs the shuffled order, the rest are moved
   // into the steps' listed (safe) order with the arrow buttons.
@@ -635,7 +638,7 @@ try {
   await phone.locator(".bubble.you").waitFor();
   await phone.screenshot({ path: `${SHOTS}/phone-codename.png`, fullPage: true });
   assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: codename");
-  for (const slug of ["paths", "field-guide", "daily", "glossary", "review"]) {
+  for (const slug of ["paths", "field-guide", "daily", "glossary", "review", "teams"]) {
     await phone.goto(`${BASE}/${slug}`);
     await phone.waitForTimeout(300);
     await phone.screenshot({ path: `${SHOTS}/phone-${slug}.png`, fullPage: true });

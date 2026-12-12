@@ -14,6 +14,7 @@ const PAGES = [
   ["/paths", null],
   ["/field-guide", null],
   ["/glossary", null],
+  ["/teams", null],
   ["/stats", null],
   ["/review", null],
   ["/daily", "Start"],

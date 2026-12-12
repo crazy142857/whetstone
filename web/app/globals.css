@@ -500,3 +500,6 @@ button.chip { font: inherit; font-size: 0.9rem; cursor: pointer; }
 .glossary dt { font-weight: 700; }
 .glossary dd { margin: 2px 0 0; color: var(--ink-2); }
 @media print { .glossary-row { break-inside: avoid; } .hub-filters { display: none; } }
+.share-card { margin: 0; padding: 12px 14px; background: var(--surface-2); border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.9rem; }
+.footer-links { display: flex; justify-content: center; gap: 16px; margin-bottom: 6px; }
+.footer-links a { color: var(--ink-2); }
