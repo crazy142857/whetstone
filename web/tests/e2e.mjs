@@ -27,6 +27,8 @@ import { bestLevels as bestSetup, scoreSetup, startLevels as fullSetup } from ".
 import { dealStar, byId as starById, rightPlaces as rightStar, scoreStar } from "../lib/starbuild/score.js";
 import { dealFlow, byId as flowById } from "../lib/flow/score.js";
 import { bestFlow, scoreFlow } from "../lib/flow/engine.js";
+import { dealTycoon, byId as tycoonById } from "../lib/tycoon/score.js";
+import { bestSet as bestTycoon, scoreTycoon } from "../lib/tycoon/engine.js";
 import { dealDeclutter, byId as dashById, rightChoices as rightTiles, scoreDeclutter } from "../lib/declutter/score.js";
 import { dealFeatures, byId as featById, rightChoices as rightFeats, startChoices as startFeats, scoreFeatures } from "../lib/features/score.js";
 import { rightChoices as rightRules, scoreRules, flagged as ruleFlags } from "../lib/fixrule/engine.js";
@@ -550,6 +552,24 @@ try {
   await page.getByText("Your takeaways").waitFor();
   assert.ok((await page.locator("h1").textContent()).startsWith(`${flowPoints} `), "build-the-flow score");
 
+  // Pipeline Tycoon: round 1 buys nothing, the rest the cheapest set that
+  // gets through the week.
+  await page.goto(`${BASE}/pipeline-tycoon?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  let tycoonPoints = 0;
+  for (const [i, id] of dealTycoon(sseed).entries()) {
+    const s = tycoonById[id];
+    const buy = i === 0 ? [] : bestTycoon(s);
+    for (const g of buy) await page.getByTestId(`guard-${s.offered.indexOf(g)}`).click();
+    await page.getByRole("button", { name: "Run the week" }).click();
+    await page.getByTestId("verdict").waitFor();
+    tycoonPoints += scoreTycoon(s, buy).points;
+    if (i === 1) await page.screenshot({ path: `${SHOTS}/pipeline-tycoon-reveal.png`, fullPage: true });
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith(`${tycoonPoints} `), "pipeline-tycoon score");
+
   // Pipeline Order: round 1 runs the shuffled order, the rest are moved
   // into the steps' listed (safe) order with the arrow buttons.
   await page.goto(`${BASE}/pipeline-order?seed=${sseed}`);
@@ -811,6 +831,12 @@ try {
     await phone.getByTestId("verdict").waitFor();
     await phone.screenshot({ path: `${SHOTS}/phone-build-the-flow-reveal.png`, fullPage: true });
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: build-the-flow");
+    await phone.goto(`${BASE}/pipeline-tycoon?seed=${sseed}`);
+    await phone.getByRole("button", { name: "Play the challenge" }).click();
+    await phone.getByRole("button", { name: "Run the week" }).click();
+    await phone.getByTestId("verdict").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-pipeline-tycoon-reveal.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: pipeline-tycoon");
     await phone.goto(`${BASE}/pipeline-order?seed=${sseed}`);
     await phone.getByRole("button", { name: "Play the challenge" }).click();
     await phone.getByRole("button", { name: "Run it in this order" }).click();

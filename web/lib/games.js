@@ -184,6 +184,14 @@ const HAND_MADE = [
     pillar: "engineering",
     games: [
       {
+        slug: "pipeline-tycoon",
+        href: "/pipeline-tycoon",
+        name: "Pipeline Tycoon",
+        blurb:
+          "A nightly pipeline, last month's incidents and a few days of engineering time. Build the safeguards that matter, then run a week of resent files, renamed columns and half-arrived data.",
+        status: "live",
+      },
+      {
         slug: "pipeline-order",
         href: "/pipeline-order",
         name: "Pipeline Order",
@@ -323,12 +331,6 @@ const HAND_MADE = [
         slug: "prompt-golf",
         name: "Prompt Golf",
         blurb: "Get a model to produce the target output in as few words as you can.",
-        status: "soon",
-      },
-      {
-        slug: "pipeline-tycoon",
-        name: "Pipeline Tycoon",
-        blurb: "Wire sources, transforms and checks into a pipeline that survives a week of messy data.",
         status: "soon",
       },
     ],

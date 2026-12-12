@@ -526,3 +526,8 @@ button.chip { font: inherit; font-size: 0.9rem; cursor: pointer; }
 .flow { display: grid; gap: 12px; margin-top: 10px; }
 .flow-stage { border-left: 3px solid var(--accent); padding-left: 12px; }
 .flow-options .btn { text-align: left; }
+
+/* Pipeline Tycoon */
+.tycoon-log { margin: 6px 0 0; padding-left: 1.2em; }
+.tycoon-guards { display: grid; gap: 6px; margin-top: 6px; }
+.tycoon-guard { display: flex; justify-content: space-between; gap: 10px; text-align: left; }
