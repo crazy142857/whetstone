@@ -44,7 +44,7 @@ const ROUNDS = {
   "feature-or-leak": FeatureRound,
 };
 
-function DailyRound(props) {
+export function DailyRound(props) {
   const R = ROUNDS[props.item.game] || QuizRound;
   return (
     <>

@@ -28,7 +28,8 @@ import { dealOrder, byId as orderById } from "../lib/order/score.js";
 import { dealRedraw, byId as redrawById, rightChoices, startChoices, scoreRedraw } from "../lib/redraw/engine.js";
 import { dealInstall, byId as insById } from "../lib/install/score.js";
 import { CHOICE_LABELS as INSTALL_LABELS } from "../lib/install/scenarios.js";
-import { dailyDeck, dateKey } from "../lib/daily.js";
+import { dailyDeck, dateKey, dailyItem } from "../lib/daily.js";
+import { reviewDeck, syncMisses, emptyState } from "../lib/review/schedule.js";
 import { PRACTICE_ROUNDS } from "../lib/correlation/practice.js";
 import { QUIZZES } from "../lib/quiz/index.js";
 import { dealQuiz, answerOf as quizAnswer } from "../lib/quiz/engine.js";
@@ -533,6 +534,35 @@ try {
   await page.getByText(/^Done: \d+ of 500\./).waitFor();
   await page.goto(`${BASE}/daily`);
   await page.getByText(/^Done: \d+ of 500\./).waitFor();
+
+  // Spaced review: a lesson missed three days ago is due today; the hub says
+  // so, and a right answer pushes it back a few days.
+  const missedAt = new Date(Date.now() - 3 * 86400e3).toISOString();
+  const missRec = { at: missedAt, seed: "old", score: 0, rounds: 1, maxScore: 100, perfect: 0, byLesson: { "fc-season": { rounds: 1, points: 0 } } };
+  await page.evaluate((rec) => {
+    localStorage.removeItem("whetstone:review");
+    localStorage.setItem("whetstone:forecast-or-fantasy:games", JSON.stringify([rec]));
+  }, missRec);
+  await page.goto(BASE + "/");
+  await page.getByTestId("review-banner").getByText("1 weak spot to review").waitFor();
+  await page.goto(`${BASE}/review`);
+  await page.getByTestId("review-due").getByText("Seasons repeat").waitFor();
+  const [revKey] = reviewDeck(syncMisses(emptyState(), { "forecast-or-fantasy": [missRec] }), dateKey());
+  const revItem = dailyItem(revKey);
+  const { answerOf } = await import("../lib/quiz/engine.js");
+  const { QUIZ_BY_SLUG } = await import("../lib/quiz/index.js");
+  const revAns = answerOf(revItem);
+  const revLabel = revAns === -1 ? QUIZ_BY_SLUG[revItem.quiz].noneLabel : revItem.options[revAns].t;
+  await page.getByRole("button", { name: "Start" }).click();
+  await page.locator(".panel .options .btn", { hasText: revLabel }).first().click();
+  await page.getByTestId("verdict").waitFor();
+  await page.getByRole("button", { name: /See results/ }).click();
+  await page.getByText(/Seasons repeat:/).waitFor();
+  await page.getByText(/back on /).waitFor();
+  await page.screenshot({ path: `${SHOTS}/review-over.png`, fullPage: true });
+  await page.goto(`${BASE}/review`);
+  await page.getByText("Nothing due today.").waitFor();
+  await page.getByText("Coming back").waitFor();
 
   // Correlation practice: ten rounds of one kind, no lives, saved apart.
   await page.goto(`${BASE}/correlation?practice=simpson&seed=e2e-practice`);

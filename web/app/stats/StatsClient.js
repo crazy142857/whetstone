@@ -134,6 +134,7 @@ export default function StatsClient() {
       <div>
         <h1>My stats</h1>
         <p className="faint" style={{ margin: "4px 0 0", fontSize: "0.85rem" }}>Saved on this device only.</p>
+        <p style={{ margin: "6px 0 0" }}><Link href="/review">Review your weak spots</Link></p>
       </div>
       {(security.length > 0 || codename.length > 0) && (
         <>
