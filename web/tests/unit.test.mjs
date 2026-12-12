@@ -143,7 +143,8 @@ test("explainers quote the round's own numbers", () => {
   }
 });
 
-import { practiceKind, PRACTICE_KINDS, PRACTICE_ROUNDS, PRACTICE_BLURBS } from "../lib/correlation/practice.js";
+import { practiceKind, practiceRound, mixedKind, PRACTICE_KINDS, PRACTICE_ROUNDS, PRACTICE_BLURBS } from "../lib/correlation/practice.js";
+import { MORE_TRAP_KINDS, KIND_LABELS } from "../lib/correlation/rounds.js";
 
 test("practice: only known kinds, and every practice round is that kind", () => {
   assert.equal(practiceKind("outlier"), "outlier");
@@ -152,11 +153,70 @@ test("practice: only known kinds, and every practice round is that kind", () => 
   assert.equal(practiceKind(["outlier"]), null);
   for (const kind of PRACTICE_KINDS) {
     assert.ok(PRACTICE_BLURBS[kind], kind);
+    assert.ok(KIND_LABELS[kind], kind);
     for (let i = 1; i <= PRACTICE_ROUNDS; i++) {
-      const r = makeRound(`practice-${kind}`, i, kind);
-      assert.equal(r.kind, kind);
-      assert.deepEqual(r, makeRound(`practice-${kind}`, i, kind));
+      const r = practiceRound(`practice-${kind}`, i, kind);
+      if (kind !== "mixed") assert.equal(r.kind, kind);
+      assert.deepEqual(r, practiceRound(`practice-${kind}`, i, kind));
       assert.ok(close(r.r, rOf(r.points)));
     }
+  }
+});
+
+test("more traps: never dealt by the main game, so challenge links don't change", () => {
+  for (const seed of SEEDS) for (let i = 1; i <= 60; i++) assert.ok(TRAP_KINDS.includes(roundKind(seed, i)) || roundKind(seed, i) === "plain");
+  assert.deepEqual(TRAP_KINDS, ["outlier", "simpson", "curve", "spurious"]);
+});
+
+test("more traps: each trap holds in the round's own numbers", () => {
+  for (const seed of SEEDS) {
+    const range = makeRound(seed, 4, "range");
+    const everyone = [...range.points, ...range.reveal.hidden];
+    assert.ok(close(range.reveal.rFull, rOf(everyone)));
+    assert.ok(range.reveal.rFull - range.r >= 0.35, "range hides the trend");
+    assert.equal(range.reveal.shown + range.reveal.hidden.length, range.reveal.total);
+    assert.ok(range.labels.x && range.labels.y);
+    const cut = Math.min(...range.points.map((p) => p.x));
+    assert.ok(range.reveal.hidden.every((p) => p.x < cut), "hidden points are all below the cut");
+
+    const fan = makeRound(seed, 4, "fan");
+    assert.ok(fan.reveal.ratio >= 3);
+    assert.ok(close(fan.reveal.ratio, fan.reveal.spreadHigh / fan.reveal.spreadLow));
+
+    const cl = makeRound(seed, 4, "clusters");
+    assert.ok(Math.abs(cl.r) >= 0.6);
+    cl.reveal.groupR.forEach((gr, g) => {
+      assert.ok(close(gr, rOf(cl.points.filter((p) => p.g === g))));
+      assert.ok(Math.abs(gr) <= 0.2);
+    });
+
+    const look = makeRound(seed, 4, "lookalike");
+    assert.equal(look.reveal.companions.length, 3);
+    assert.ok(!look.reveal.companions.some((c) => c.shape === look.variant));
+    for (const c of look.reveal.companions) {
+      assert.ok(close(c.r, look.r, 1e-9), "same r");
+      assert.ok(close(c.r, rOf(c.points)));
+    }
+  }
+});
+
+test("more traps: explainers quote the round's own numbers", () => {
+  for (const seed of SEEDS.slice(0, 10)) {
+    for (const kind of MORE_TRAP_KINDS) {
+      const round = makeRound(seed, 5, kind);
+      const text = explainRound(round, 0.2).paragraphs.join(" ");
+      assert.ok(text.includes(fmt(round.r)), `${kind}: quotes r`);
+      if (kind === "range") assert.ok(text.includes(fmt(round.reveal.rFull)));
+      if (kind === "fan") assert.ok(text.includes(round.reveal.ratio.toFixed(1)));
+      if (kind === "clusters") assert.ok(text.includes(fmt(round.reveal.groupR[1])));
+    }
+  }
+});
+
+test("more traps: mixed practice deals all eight traps in the first eight rounds", () => {
+  for (const seed of SEEDS.slice(0, 10)) {
+    const kinds = Array.from({ length: 8 }, (_, i) => mixedKind(seed, i + 1));
+    assert.deepEqual([...kinds].sort(), [...TRAP_KINDS, ...MORE_TRAP_KINDS].sort());
+    assert.equal(practiceRound(seed, 3, "mixed").kind, kinds[2]);
   }
 });

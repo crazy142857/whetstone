@@ -531,3 +531,8 @@ button.chip { font: inherit; font-size: 0.9rem; cursor: pointer; }
 .tycoon-log { margin: 6px 0 0; padding-left: 1.2em; }
 .tycoon-guards { display: grid; gap: 6px; margin-top: 6px; }
 .tycoon-guard { display: flex; justify-content: space-between; gap: 10px; text-align: left; }
+
+/* Same r, different picture: the other shapes, small. */
+.mini-plots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.mini-plots figure { margin: 0; min-width: 0; }
+.mini-plots figcaption { font-size: 0.75rem; color: var(--ink-2); text-align: center; margin-top: 2px; }

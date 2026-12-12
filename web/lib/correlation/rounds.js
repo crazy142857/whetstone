@@ -5,9 +5,14 @@
 // assumed from the generator's settings.
 
 import { makeRng } from "../rng.js";
-import { pearson, spearman, quadraticFit, diffs, mean, sd } from "./stats.js";
+import { pearson, spearman, quadraticFit, linearFit, diffs, mean, sd } from "./stats.js";
 
 export const TRAP_KINDS = ["outlier", "simpson", "curve", "spurious"];
+
+// More traps (v0.6.0), played only in practice ("More traps" and one kind
+// at a time). They are NOT in TRAP_KINDS: the main game's roundKind deals
+// from that list, and adding to it would change every challenge link.
+export const MORE_TRAP_KINDS = ["range", "fan", "clusters", "lookalike"];
 
 export const KIND_LABELS = {
   plain: "Straight read",
@@ -15,6 +20,11 @@ export const KIND_LABELS = {
   simpson: "Simpson's paradox",
   curve: "Curve trap",
   spurious: "Spurious correlation",
+  range: "Restricted range",
+  fan: "Fan-shaped spread",
+  clusters: "Clusters",
+  lookalike: "Same r, different picture",
+  mixed: "More traps",
 };
 
 const PLAIN_ROUNDS = 3;
@@ -205,12 +215,145 @@ function spuriousRound(rng) {
   throw new Error("spurious round: no layout found");
 }
 
+
+// Restricted range: the whole population has a clear trend, but the data
+// only holds the people who got past a cut-off on x.
+const RANGE_STORIES = [
+  { x: "Interview score", y: "Rating after a year", who: "people who were hired" },
+  { x: "Entrance test score", y: "First-year grade", who: "students who were admitted" },
+  { x: "Credit score", y: "Months repaid on time", who: "customers who were approved" },
+  { x: "Trial-week sales", y: "Sales in month six", who: "reps who were kept on" },
+];
+
+function rangeRound(rng) {
+  const story = rng.pick(RANGE_STORIES);
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const n = rng.int(140, 200);
+    const rho = rng.uniform(0.7, 0.88);
+    const all = correlatedCloud(rng, n, rho);
+    const share = rng.uniform(0.2, 0.3);
+    const sorted = all.map((p) => p.x).sort((a, b) => a - b);
+    const cut = sorted[Math.floor(n * (1 - share))];
+    const shown = all.filter((p) => p.x >= cut);
+    const hidden = all.filter((p) => p.x < cut);
+    const rFull = rOf(all);
+    const r = rOf(shown);
+    if (shown.length < 28 || rFull - r < 0.35) continue;
+    return {
+      points: shown,
+      labels: { x: story.x, y: story.y },
+      reveal: { rFull, hidden, who: story.who, shown: shown.length, total: n },
+    };
+  }
+  throw new Error("range round: no layout found");
+}
+
+// Fan: one trend, but the scatter around it widens as x grows.
+const spreadOf = (pts, a, b) => sd(pts.map((p) => p.y - (a + b * p.x)));
+
+function fanRound(rng) {
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const n = rng.int(60, 110);
+    const b = rng.sign() * rng.uniform(0.6, 1.2);
+    const k = rng.uniform(0.6, 1.1);
+    const points = [];
+    for (let i = 0; i < n; i++) {
+      const x = rng.uniform(0, 1);
+      points.push({ x, y: b * x + (0.03 + k * x) * rng.normal() });
+    }
+    const r = rOf(points);
+    if (Math.abs(r) < 0.3 || Math.abs(r) > 0.85) continue;
+    const low = points.filter((p) => p.x < 1 / 3);
+    const high = points.filter((p) => p.x > 2 / 3);
+    if (low.length < 8 || high.length < 8) continue;
+    const { a, b: slope } = linearFit(points.map((p) => p.x), points.map((p) => p.y));
+    const spreadLow = spreadOf(low, a, slope);
+    const spreadHigh = spreadOf(high, a, slope);
+    if (spreadHigh / spreadLow < 3) continue;
+    return { points, reveal: { spreadLow, spreadHigh, ratio: spreadHigh / spreadLow } };
+  }
+  throw new Error("fan round: no layout found");
+}
+
+// Clusters: two groups with no trend inside either, placed apart, so the
+// pooled r is really the gap between the groups.
+function clustersRound(rng) {
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const s = rng.sign();
+    const d = rng.uniform(3.5, 5);
+    const points = [];
+    for (let g = 0; g < 2; g++) {
+      const m = rng.int(18, 35);
+      const rho = rng.uniform(-0.1, 0.1);
+      for (const p of correlatedCloud(rng, m, rho)) points.push({ x: p.x + g * d, y: p.y + s * g * d * rng.uniform(0.8, 1.2), g });
+    }
+    const r = rOf(points);
+    const groupR = [0, 1].map((g) => rOf(points.filter((p) => p.g === g)));
+    if (Math.abs(r) < 0.6 || Math.sign(r) !== s) continue;
+    if (groupR.some((gr) => Math.abs(gr) > 0.2)) continue;
+    return { points: rng.shuffle(points), reveal: { groupR } };
+  }
+  throw new Error("clusters round: no layout found");
+}
+
+// Same r, different picture (after Anscombe's quartet). y is built as
+// r * x + sqrt(1 - r^2) * u, with x and u standardised and u made
+// uncorrelated with x, so every shape has exactly the same r.
+export const LOOKALIKE_SHAPES = ["cloud", "curve", "outlier", "bands"];
+export const SHAPE_LABELS = { cloud: "An ordinary cloud", curve: "A curve", outlier: "A line and one stray point", bands: "Two bands" };
+
+function standardise(v) {
+  const m = mean(v);
+  const c = v.map((x) => x - m);
+  const norm = Math.sqrt(c.reduce((s, x) => s + x * x, 0)) || 1;
+  return c.map((x) => x / norm);
+}
+
+function shapeU(rng, shape, xs) {
+  const n = xs.length;
+  if (shape === "cloud") return xs.map(() => rng.normal());
+  if (shape === "curve") return xs.map((x) => x * x + 0.0015 * rng.normal());
+  if (shape === "bands") {
+    const side = xs.map(() => (rng.next() < 0.5 ? 1 : -1));
+    return side.map((b) => b + 0.08 * rng.normal());
+  }
+  // outlier: one point carries all the leftover variation.
+  const at = rng.int(Math.floor(n * 0.3), Math.floor(n * 0.7));
+  return xs.map((_, i) => (i === at ? 1 : 0) + 0.004 * rng.normal());
+}
+
+function exactShape(rng, xs, r, shape) {
+  const x0 = standardise(xs);
+  let u = standardise(shapeU(rng, shape, x0));
+  const dot = u.reduce((s, v, i) => s + v * x0[i], 0);
+  u = standardise(u.map((v, i) => v - dot * x0[i]));
+  const k = Math.sqrt(1 - r * r);
+  return x0.map((x, i) => ({ x: x * 10, y: (r * x + k * u[i]) * 10 }));
+}
+
+function lookalikeRound(rng) {
+  const n = rng.int(30, 55);
+  const target = rng.sign() * rng.uniform(0.5, 0.85);
+  const xs = Array.from({ length: n }, () => rng.uniform(-1.7, 1.7));
+  const shape = rng.pick(["curve", "outlier", "bands"]);
+  const points = exactShape(rng, xs, target, shape);
+  const companions = LOOKALIKE_SHAPES.filter((s) => s !== shape).map((s) => {
+    const pts = exactShape(rng, xs, target, s);
+    return { shape: s, points: pts, r: rOf(pts) };
+  });
+  return { variant: shape, points, reveal: { companions } };
+}
+
 const GENERATORS = {
   plain: plainRound,
   outlier: outlierRound,
   simpson: simpsonRound,
   curve: curveRound,
   spurious: spuriousRound,
+  range: rangeRound,
+  fan: fanRound,
+  clusters: clustersRound,
+  lookalike: lookalikeRound,
 };
 
 // Round `index` (1-based) of the game with this seed. Pass `kind` to force

@@ -38,7 +38,8 @@ import { dealInstall, byId as insById } from "../lib/install/score.js";
 import { CHOICE_LABELS as INSTALL_LABELS } from "../lib/install/scenarios.js";
 import { dailyDeck, dateKey, dailyItem } from "../lib/daily.js";
 import { reviewDeck, syncMisses, emptyState } from "../lib/review/schedule.js";
-import { PRACTICE_ROUNDS } from "../lib/correlation/practice.js";
+import { PRACTICE_ROUNDS, mixedKind } from "../lib/correlation/practice.js";
+import { KIND_LABELS as CORR_LABELS, MORE_TRAP_KINDS } from "../lib/correlation/rounds.js";
 import { QUIZZES } from "../lib/quiz/index.js";
 import { dealQuiz, answerOf as quizAnswer } from "../lib/quiz/engine.js";
 import { GAMES } from "../lib/games.js";
@@ -677,6 +678,22 @@ try {
   }
   await page.getByText("Practice over · Simpson's paradox").waitFor();
 
+  // More traps, mixed: every trap kind comes up, each new one explained.
+  await page.goto(`${BASE}/correlation?practice=simpson`);
+  await page.getByTestId("more-traps").getByRole("link", { name: /More traps/ }).click();
+  await page.waitForURL(/practice=mixed/);
+  await page.goto(`${BASE}/correlation?practice=mixed&seed=e2e-more`);
+  await page.getByRole("button", { name: "Start practice" }).click();
+  for (let i = 1; i <= PRACTICE_ROUNDS; i++) {
+    const kind = mixedKind("e2e-more", i);
+    await page.getByRole("button", { name: "Lock in" }).click();
+    assert.equal(await page.locator(".kind-tag").textContent(), CORR_LABELS[kind], `mixed round ${i}`);
+    if (kind === "lookalike") assert.equal(await page.getByTestId("lookalikes").locator("figure").count(), 3);
+    if (MORE_TRAP_KINDS.includes(kind)) await page.screenshot({ path: `${SHOTS}/correlation-${kind}.png`, fullPage: true });
+    await page.getByRole("button", { name: i === PRACTICE_ROUNDS ? "See results" : "Next round" }).click();
+  }
+  await page.getByText("Practice over · More traps").waitFor();
+
   // Learning paths: the games above complete "Reading data honestly"'s
   // first two steps and most of the AI path.
   await page.goto(BASE + "/paths");
@@ -837,6 +854,12 @@ try {
     await phone.getByTestId("verdict").waitFor();
     await phone.screenshot({ path: `${SHOTS}/phone-pipeline-tycoon-reveal.png`, fullPage: true });
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: pipeline-tycoon");
+    await phone.goto(`${BASE}/correlation?practice=lookalike`);
+    await phone.getByRole("button", { name: "Start practice" }).click();
+    await phone.getByRole("button", { name: "Lock in" }).click();
+    await phone.getByTestId("lookalikes").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-correlation-lookalike.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: lookalike");
     await phone.goto(`${BASE}/pipeline-order?seed=${sseed}`);
     await phone.getByRole("button", { name: "Play the challenge" }).click();
     await phone.getByRole("button", { name: "Run it in this order" }).click();
