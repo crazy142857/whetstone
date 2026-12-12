@@ -78,3 +78,15 @@ test("paths: certificate references are stable and depend on all three inputs", 
   assert.notEqual(a, certificateRef("Mei Ling", "reading-data", at(5)));
   assert.notEqual(a, certificateRef("Mei Ling", "ai-safety", at(6)));
 });
+
+test("paths: one path per pillar, covering only that pillar's live games", async () => {
+  const { PILLAR_PATHS } = await import("../lib/paths.js");
+  const { PILLARS, pillarOfGame } = await import("../lib/games.js");
+  assert.deepEqual(PILLAR_PATHS.map((p) => p.pillar).sort(), PILLARS.map((p) => p.id).sort());
+  for (const p of PILLAR_PATHS) {
+    assert.ok(p.steps.length >= 4, p.id);
+    for (const s of p.steps) assert.equal(pillarOfGame(s.game), p.pillar, `${p.id}: ${s.game}`);
+    assert.equal(new Set(p.steps.map((s) => s.game)).size, p.steps.length, `${p.id}: no repeats`);
+  }
+  assert.equal(new Set(PATHS.map((p) => p.id)).size, PATHS.length, "path ids unique");
+});
