@@ -14,7 +14,7 @@ import { GAMES } from "./games.js";
 
 // The bar for a "score" step: 600 of 800 for the 8-round games, and a bit
 // lower for the 6-round hands-on games, where partial credit is common.
-const HANDS_ON_MIN = { grant: 450, "pipeline-order": 450, "value-effort": 450, "build-query": 400, "cost-dial": 400, redraw: 400, "fix-the-rule": 400, "feature-or-leak": 400, declutter: 400, "write-the-query": 400, "phishing-inbox": 400, "agent-setup": 400, "star-builder": 400, "build-the-flow": 400, "pipeline-tycoon": 400 };
+const HANDS_ON_MIN = { grant: 450, "pipeline-order": 450, "value-effort": 450, "build-query": 400, "cost-dial": 400, redraw: 400, "fix-the-rule": 400, "feature-or-leak": 400, declutter: 400, "write-the-query": 400, "phishing-inbox": 400, "agent-setup": 400, "star-builder": 400, "build-the-flow": 400, "pipeline-tycoon": 400, "match-records": 400 };
 const nameOf = (slug) => GAMES.find((g) => g.slug === slug)?.name || slug;
 const scoreStep = (game) => {
   const min = HANDS_ON_MIN[game] ?? 600;
@@ -40,7 +40,7 @@ export const PILLAR_PATHS = [
   pillarPath("architecture", "pillar-architecture", "Data architecture", "Where data should live, batch or streaming, slow and expensive queries, and when to build or buy.", ["blueprint", "batch-or-stream", "build-the-flow", "slow-and-pricey", "build-or-buy"]),
   pillarPath("modeling", "pillar-modeling", "Data modeling", "Grain, joins that multiply rows, facts and dimensions, and keeping history when things change.", ["grain", "joins", "star-schema", "star-builder", "history-keeper"]),
   pillarPath("engineering", "pillar-engineering", "Data engineering", "Pipelines that survive reruns, late files and schema changes, and tracing a wrong number to its source.", ["pipeline", "pipeline-order", "pipeline-tycoon", "orchestrate", "schema-change", "lineage-trace"]),
-  pillarPath("quality", "pillar-quality", "Data quality", "Spotting bad rows, profiling a column, choosing the right check and fixing problems where they start.", ["dirty-data", "bad-rows", "profile-it", "which-check", "fix-the-rule", "root-cause"]),
+  pillarPath("quality", "pillar-quality", "Data quality", "Spotting bad rows, profiling a column, choosing the right check and fixing problems where they start.", ["dirty-data", "bad-rows", "profile-it", "which-check", "fix-the-rule", "root-cause", "match-records"]),
   pillarPath("analytics", "pillar-analytics", "Data analytics", "Statistics that spin, experiments you can trust, SQL that returns the wrong number and honest uncertainty.", ["spin", "ab-test", "sql-bugs", "build-query", "write-the-query", "calibration-check"]),
   pillarPath("business", "pillar-business", "Business analytics", "KPIs that drive the right behaviour, funnels, unit economics, gamed targets and forecasts that hold up.", ["kpi", "funnel", "unit-economics", "target-gaming", "forecast-or-fantasy"]),
   pillarPath("visualisation", "pillar-visualisation", "Data visualisation", "Misleading charts, the right chart for the question, colour, and titles that say the point.", ["charts", "pick-chart", "fix-chart", "redraw", "colour-check", "declutter", "say-the-point"]),

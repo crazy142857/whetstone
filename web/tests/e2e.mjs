@@ -28,6 +28,7 @@ import { dealStar, byId as starById, rightPlaces as rightStar, scoreStar } from 
 import { dealFlow, byId as flowById } from "../lib/flow/score.js";
 import { bestFlow, scoreFlow } from "../lib/flow/engine.js";
 import { dealTycoon, byId as tycoonById } from "../lib/tycoon/score.js";
+import { dealMatch, byId as matchById, scoreMatch, rightCalls, SAME } from "../lib/match/score.js";
 import { bestSet as bestTycoon, scoreTycoon } from "../lib/tycoon/engine.js";
 import { dealDeclutter, byId as dashById, rightChoices as rightTiles, scoreDeclutter } from "../lib/declutter/score.js";
 import { dealFeatures, byId as featById, rightChoices as rightFeats, startChoices as startFeats, scoreFeatures } from "../lib/features/score.js";
@@ -571,6 +572,24 @@ try {
   await page.getByText("Your takeaways").waitFor();
   assert.ok((await page.locator("h1").textContent()).startsWith(`${tycoonPoints} `), "pipeline-tycoon score");
 
+  // Match the Records: round 1 merges every pair, the rest are right.
+  await page.goto(`${BASE}/match-records?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  let matchPoints = 0;
+  for (const [i, id] of dealMatch(sseed).entries()) {
+    const s = matchById[id];
+    const calls = i === 0 ? s.pairs.map(() => SAME) : rightCalls(s);
+    assert.ok(await page.getByRole("button", { name: "Merge the duplicates" }).isDisabled(), "waits for every pair");
+    for (const [k, c] of calls.entries()) await page.getByTestId(`box-${k}-${c}`).click();
+    await page.getByRole("button", { name: "Merge the duplicates" }).click();
+    await page.getByTestId("verdict").waitFor();
+    matchPoints += scoreMatch(s, calls).points;
+    if (i === 0) await page.screenshot({ path: `${SHOTS}/match-records-reveal.png`, fullPage: true });
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith(`${matchPoints} `), "match-records score");
+
   // Pipeline Order: round 1 runs the shuffled order, the rest are moved
   // into the steps' listed (safe) order with the arrow buttons.
   await page.goto(`${BASE}/pipeline-order?seed=${sseed}`);
@@ -854,6 +873,13 @@ try {
     await phone.getByTestId("verdict").waitFor();
     await phone.screenshot({ path: `${SHOTS}/phone-pipeline-tycoon-reveal.png`, fullPage: true });
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: pipeline-tycoon");
+    await phone.goto(`${BASE}/match-records?seed=${sseed}`);
+    await phone.getByRole("button", { name: "Play the challenge" }).click();
+    for (let k = 0; k < (await phone.getByTestId("match-pair").count()); k++) await phone.getByTestId(`box-${k}-1`).click();
+    await phone.getByRole("button", { name: "Merge the duplicates" }).click();
+    await phone.getByTestId("verdict").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-match-records-reveal.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: match-records");
     await phone.goto(`${BASE}/correlation?practice=lookalike`);
     await phone.getByRole("button", { name: "Start practice" }).click();
     await phone.getByRole("button", { name: "Lock in" }).click();

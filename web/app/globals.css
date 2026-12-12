@@ -536,3 +536,11 @@ button.chip { font: inherit; font-size: 0.9rem; cursor: pointer; }
 .mini-plots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
 .mini-plots figure { margin: 0; min-width: 0; }
 .mini-plots figcaption { font-size: 0.75rem; color: var(--ink-2); text-align: center; margin-top: 2px; }
+
+/* Match the Records */
+.data-row.static { cursor: default; }
+.match-pairs { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px; }
+.match-pair { border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 8px; }
+.match-pair.right { border-color: var(--good); }
+.match-pair.wrong { border-color: var(--bad); }
+.match-pair .line-note { padding: 0; }

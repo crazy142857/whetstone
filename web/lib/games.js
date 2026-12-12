@@ -307,6 +307,14 @@ const HAND_MADE = [
     pillar: "quality",
     games: [
       {
+        slug: "match-records",
+        href: "/match-records",
+        name: "Match the Records",
+        blurb:
+          "Merge duplicate customers without merging two different people who share a name.",
+        status: "live",
+      },
+      {
         slug: "fix-the-rule",
         href: "/fix-the-rule",
         name: "Fix the Rule",
