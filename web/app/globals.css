@@ -453,3 +453,4 @@ button.chip { font: inherit; font-size: 0.9rem; cursor: pointer; }
 .order-btns { display: flex; gap: 4px; }
 .order-btns .btn { padding: 4px 10px; }
 .paths-group { margin: 12px 0 0; font-size: 1.3rem; }
+.code-name { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 600; overflow-wrap: anywhere; }

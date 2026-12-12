@@ -20,6 +20,7 @@ import { dealQuery, byId as queryById, startChoices as queryStart } from "../lib
 import { dealGrant, byId as grantById, rightLevels, startLevels } from "../lib/grant/score.js";
 import { dealBoxes, byId as boxById, rightBoxes, scoreBoxes } from "../lib/valueeffort/score.js";
 import { dealRules, byId as ruleById } from "../lib/fixrule/score.js";
+import { dealFeatures, byId as featById, rightChoices as rightFeats, startChoices as startFeats, scoreFeatures } from "../lib/features/score.js";
 import { rightChoices as rightRules, scoreRules, flagged as ruleFlags } from "../lib/fixrule/engine.js";
 import { dealOrder, byId as orderById } from "../lib/order/score.js";
 import { dealRedraw, byId as redrawById, rightChoices, startChoices, scoreRedraw } from "../lib/redraw/engine.js";
@@ -406,6 +407,22 @@ try {
   await page.getByText("Your takeaways").waitFor();
   assert.ok((await page.locator("h1").textContent()).startsWith(`${rulePoints} `), "fix-the-rule score");
 
+  // Feature or Leak: round 1 trains on the full draft, the rest decide right.
+  await page.goto(`${BASE}/feature-or-leak?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  let featPoints = 0;
+  for (const [i, id] of dealFeatures(sseed).entries()) {
+    const s = featById[id];
+    const ch = i === 0 ? startFeats(s) : rightFeats(s);
+    for (const [k, c] of ch.entries()) await page.getByTestId(`feat-${k}-${c}`).click();
+    await page.getByRole("button", { name: /^Train with \d+ features?$/ }).click();
+    await page.getByTestId("verdict").waitFor();
+    featPoints += scoreFeatures(s, ch).points;
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith(`${featPoints} `), "feature-or-leak score");
+
   // Pipeline Order: round 1 runs the shuffled order, the rest are moved
   // into the steps' listed (safe) order with the arrow buttons.
   await page.goto(`${BASE}/pipeline-order?seed=${sseed}`);
@@ -582,6 +599,12 @@ try {
     await phone.getByTestId("verdict").waitFor();
     await phone.screenshot({ path: `${SHOTS}/phone-fix-the-rule-reveal.png`, fullPage: true });
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: fix-the-rule");
+    await phone.goto(`${BASE}/feature-or-leak?seed=${sseed}`);
+    await phone.getByRole("button", { name: "Play the challenge" }).click();
+    await phone.getByRole("button", { name: /^Train with/ }).click();
+    await phone.getByTestId("verdict").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-feature-or-leak-reveal.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: feature-or-leak");
     await phone.goto(`${BASE}/pipeline-order?seed=${sseed}`);
     await phone.getByRole("button", { name: "Play the challenge" }).click();
     await phone.getByRole("button", { name: "Run it in this order" }).click();

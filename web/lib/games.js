@@ -220,6 +220,14 @@ const HAND_MADE = [
     pillar: "ml",
     games: [
       {
+        slug: "feature-or-leak",
+        href: "/feature-or-leak",
+        name: "Feature or Leak",
+        blurb:
+          "A churn model, a loan score, a fraud check: the draft uses every column. Leave out the ones it won't have when it runs, the answer in disguise and the ones that shouldn't decide. Keep the honest signals.",
+        status: "live",
+      },
+      {
         slug: "cost-dial",
         href: "/cost-dial",
         name: "Cost Dial",

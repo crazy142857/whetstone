@@ -17,6 +17,7 @@ import { GrantRound } from "@/app/grant/GrantGame";
 import { PipelineOrderRound } from "@/app/pipeline-order/PipelineOrderGame";
 import { ValueEffortRound } from "@/app/value-effort/ValueEffortGame";
 import { FixRuleRound } from "@/app/fix-the-rule/FixRuleGame";
+import { FeatureRound } from "@/app/feature-or-leak/FeatureGame";
 import { QuizRound } from "@/components/QuizGame";
 import { LESSON_GAMES } from "@/lib/lessons";
 import { dailyDeck, dailyItem, dateKey, parseRoundKey, streak, longestStreak } from "@/lib/daily";
@@ -38,6 +39,7 @@ const ROUNDS = {
   "pipeline-order": PipelineOrderRound,
   "value-effort": ValueEffortRound,
   "fix-the-rule": FixRuleRound,
+  "feature-or-leak": FeatureRound,
 };
 
 function DailyRound(props) {
