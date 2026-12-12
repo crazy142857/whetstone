@@ -25,6 +25,15 @@ const PAGES = [
   ["/declutter?seed=a11y", "Play the challenge"],
   ["/correlation?seed=a11y", "Play the challenge"],
   ["/bad-rows?seed=a11y", "Play the challenge"],
+  ["/agent-setup?seed=a11y", "Play the challenge"],
+  ["/star-builder?seed=a11y", "Play the challenge"],
+  ["/build-the-flow?seed=a11y", "Play the challenge"],
+  ["/pipeline-tycoon?seed=a11y", "Play the challenge"],
+  ["/match-records?seed=a11y", "Play the challenge"],
+  ["/classify-it?seed=a11y", "Play the challenge"],
+  ["/cohort-check?seed=a11y", "Play the challenge"],
+  ["/policy-or-not?seed=a11y", "Play the challenge"],
+  ["/correlation?practice=lookalike", "Start practice"],
 ];
 
 const browser = await chromium.launch();

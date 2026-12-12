@@ -114,6 +114,17 @@ separate app and repo; don't share code between them. Original games only.
   Badges (`lib/badges.js`) are worked out from history, never stored:
   don't change a rule so a badge someone has disappears. Phishing Inbox
   uses only `.example` domains (a test checks), never a real company's.
+- **v0.6.0 additions.** New hands-on games follow the deck pattern: Set Up
+  the Agent (`lib/agentsetup/`), Star Schema Builder (`lib/starbuild/`),
+  Build the Flow (`lib/flow/`), Pipeline Tycoon (`lib/tycoon/`), Match the
+  Records (`lib/match/`), Classify It (`lib/classify/`). Each engine has a
+  brute-force `best...` the tests use to prove every round is solvable and
+  not won by a blanket answer. Choice buttons that the e2e daily loop must
+  press are `box-i-k`, `col-i-k` or `stage-i-k` (it clicks option 0 of
+  each); a new round type whose primary button waits for choices needs one
+  of those, or a line in `tests/e2e.mjs`. More correlation traps
+  (`MORE_TRAP_KINDS` in `lib/correlation/rounds.js`) are practice only:
+  `TRAP_KINDS`, which `roundKind` deals from, must not change.
 
 ## Agent playbook
 
