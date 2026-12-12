@@ -56,12 +56,20 @@
   10 for LLM apps. Daily puzzle (five rounds from five pillars, streaks),
   learning paths with a printable certificate, correlation practice mode.
 
+- **v0.5.0**: Write the Query (free-typed SQL on sql.js), Fix the Rule,
+  Feature or Leak, Dashboard Declutter, Phishing Inbox (hands-on); Forecast
+  or Fantasy, Poisoned Library, Who Owns It?, Data Product Canvas
+  (quiz); hub search and filters; a learning path per pillar; spaced
+  review of weak spots; badges; glossary; page for teams; share card;
+  accessibility check with axe-core.
+
 ## Next
 - **Grow each pillar to several games.** The quiz engine makes a new
   scenario game one file; candidates per pillar are on the ideas page
   (Claude artifact "Whetstone: ideas to expand it"). Hands-on formats beat
-  multiple choice where they fit: free-typed SQL with sql.js (analytics), drag-to-model
-  a star schema (modeling), a pipeline you wire and stress (engineering).
+  multiple choice where they fit: drag-to-model a star schema (modeling),
+  a pipeline you wire and stress (engineering), an agent permissions
+  builder (AI security).
 - **Team leaderboard and synced stats.** Needs identity and storage: read
   the player from Cloudflare Access's `Cf-Access-Authenticated-User-Email`
   header (verify the `Cf-Access-Jwt-Assertion` JWT, don't trust the header
@@ -69,7 +77,10 @@
 - **Daily puzzle, team view**: everyone already gets the same rounds each
   day; team results the next morning need the leaderboard's storage.
 - More trap types for Guess the Correlation+: restricted range,
-  heteroscedastic fans, clusters, Anscombe-style lookalikes.
+  heteroscedastic fans, clusters, Anscombe-style lookalikes. Adding a kind
+  to `roundKind` would change the rounds every existing challenge link
+  deals, so add them as a new mode (or new practice kinds), not to the
+  main game's sequence.
 
 - **Crack the Codename live mode**: a real model behind an env key, cheap
   model, daily message cap, same guards (see CLAUDE.md). Parked by Ivan's

@@ -101,6 +101,20 @@ separate app and repo; don't share code between them. Original games only.
   children need `min-width: 0`; the e2e phone check compares
   `scrollWidth` to 390, because `innerWidth` grows with the overflow.
 
+- **v0.5.0 additions.** Write the Query (`lib/sqlfree/`) runs typed
+  SQL in sql.js against a fresh copy of the shop database each round; a
+  query is right when its result matches the answer's (column names
+  ignored, numbers to 2 decimals), and `tests/sqlfree.test.mjs` runs every
+  answer and trap through real sql.js. It isn't in the daily pool (wasm
+  and typing). Spaced review (`lib/review/schedule.js`, pure; state in
+  localStorage `whetstone:review`) reads every game's history since its
+  last sync: a lesson under 60% is due the next day; two review rights in
+  a row (3 days apart) clear it; only lessons some daily-pool round
+  teaches can be reviewed, and replaying the same day changes nothing.
+  Badges (`lib/badges.js`) are worked out from history, never stored:
+  don't change a rule so a badge someone has disappears. Phishing Inbox
+  uses only `.example` domains (a test checks), never a real company's.
+
 ## Agent playbook
 
 Shared agent skills live in `crazy142857/agent-skills`, loaded here as a
@@ -117,7 +131,14 @@ From `web/`: `npm run lint` (zero warnings), `npm test` (unit, no build
 needed; GitHub runs both on every PR, `.github/workflows/checks.yml`), then `npx next build && npx next start -p 3008 &` and
 `npm run test:e2e` (Playwright via `createRequire`, since the package is
 ESM; plays a full game, checks every round type's reveal, no phone
-horizontal scroll, no page errors).
+horizontal scroll, no page errors) and `npm run test:a11y` (axe-core,
+WCAG 2.1 A/AA, light and dark; fails on serious findings, so keep faint
+text on `--ink-3`, which is tuned to 4.5:1, rather than a lighter grey).
+Build with `npm run build` (or run `node scripts/copy-sqljs.mjs` first):
+it copies sql.js into the git-ignored `public/sqljs/` for Write the Query.
+`tests/suite.test.mjs` fails if a `tests/*.test.mjs` file isn't in
+`npm test`, or a listed one doesn't exist (`node --test` skips it
+silently).
 
 ## Deploy
 
