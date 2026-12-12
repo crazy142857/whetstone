@@ -600,6 +600,12 @@ try {
   await page.screenshot({ path: `${SHOTS}/paths.png`, fullPage: true });
   assert.ok((await page.locator(".steps li.done").count()) >= 5, "paths tick off played games");
 
+  await page.goto(BASE + "/glossary");
+  await page.getByRole("heading", { name: "Glossary" }).waitFor();
+  const allTerms = await page.getByTestId("glossary-term").count();
+  await page.getByTestId("glossary-search").fill("left join");
+  assert.equal(await page.getByTestId("glossary-term").count(), 1, "glossary search");
+  assert.ok(allTerms > 50, "glossary terms");
   await page.goto(BASE + "/field-guide");
   await page.getByRole("heading", { name: "Field guide" }).waitFor();
   assert.ok((await page.getByText(/^Met · /).count()) > 0, "field guide shows lessons met");
@@ -629,13 +635,13 @@ try {
   await phone.locator(".bubble.you").waitFor();
   await phone.screenshot({ path: `${SHOTS}/phone-codename.png`, fullPage: true });
   assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: codename");
-  for (const slug of ["paths", "field-guide", "daily"]) {
+  for (const slug of ["paths", "field-guide", "daily", "glossary", "review"]) {
     await phone.goto(`${BASE}/${slug}`);
     await phone.waitForTimeout(300);
     await phone.screenshot({ path: `${SHOTS}/phone-${slug}.png`, fullPage: true });
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, `phone scroll: ${slug}`);
   }
-  for (const slug of ["spin", "charts", "hallucination", "install", "grain", "kpi", "dirty-data", "pick-chart", "joins", "funnel", "anonymous", "jailbreak", "unit-economics", "slow-and-pricey", "schema-change", "profile-it", "catalogue-detective", "share-link-audit", "lineage-trace", "agent-permissions", "calibration-check", "say-the-point", "forecast-or-fantasy"]) {
+  for (const slug of ["spin", "charts", "hallucination", "install", "grain", "kpi", "dirty-data", "pick-chart", "joins", "funnel", "anonymous", "jailbreak", "unit-economics", "slow-and-pricey", "schema-change", "profile-it", "catalogue-detective", "share-link-audit", "lineage-trace", "agent-permissions", "calibration-check", "say-the-point", "forecast-or-fantasy", "poisoned-library", "who-owns-it", "product-canvas"]) {
     await phone.goto(`${BASE}/${slug}?seed=${sseed}`);
     await phone.getByRole("button", { name: "Play the challenge" }).click();
     await phone.locator(".panel").first().waitFor();

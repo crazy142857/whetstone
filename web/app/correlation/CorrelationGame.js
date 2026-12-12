@@ -14,7 +14,7 @@ const clamp = (v) => Math.max(-1, Math.min(1, Math.round(v * 100) / 100));
 
 function Lives({ lives }) {
   return (
-    <span className="lives" aria-label={`${lives} of ${START_LIVES} lives left`}>
+    <span className="lives" role="img" aria-label={`${lives} of ${START_LIVES} lives left`}>
       {Array.from({ length: START_LIVES }, (_, i) => (
         <span key={i} className={`life${i < lives ? "" : " lost"}`} />
       ))}

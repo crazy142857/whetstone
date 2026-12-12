@@ -4,7 +4,7 @@
   --surface-2: #efece4;
   --ink: #1b2230;
   --ink-2: #4a5466;
-  --ink-3: #7b8597;
+  --ink-3: #5f6878;
   --line: #ddd8cc;
   --stone: #8a97ab;
   --stone-edge: #c9d3e0;
@@ -29,7 +29,7 @@
     --surface-2: #232c3d;
     --ink: #edf0f5;
     --ink-2: #b6bfcd;
-    --ink-3: #8390a4;
+    --ink-3: #95a1b4;
     --line: #2e3a4f;
     --stone: #8a97ab;
     --stone-edge: #c9d3e0;
@@ -98,7 +98,8 @@ button { font: inherit; cursor: pointer; }
 .game-card { display: flex; flex-direction: column; gap: 10px; }
 .game-card h2 { font-size: 1.2rem; }
 .game-card p { margin: 0; flex: 1; }
-.game-card.soon { opacity: 0.7; border-style: dashed; }
+.game-card.soon { border-style: dashed; background: transparent; }
+.game-card.soon h3, .game-card.soon p { color: var(--ink-2); }
 .pill { display: inline-block; font-size: 0.75rem; padding: 2px 10px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); font-weight: 600; }
 .pill-accent { background: var(--accent); color: var(--accent-ink); }
 .game-card .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -387,7 +388,7 @@ button.chip { font: inherit; font-size: 0.9rem; cursor: pointer; }
 .hub-filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
 .hub-search { flex: 1 1 240px; min-width: 0; font: inherit; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
 .hub-select { font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
-.link-btn { font: inherit; background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.link-btn { font: inherit; background: none; border: 0; padding: 0; color: var(--ink-2); text-decoration: underline; cursor: pointer; }
 .hub-section { scroll-margin-top: 16px; }
 
 /* Narrow phones: the brand keeps its icon only, so four links fit. */
@@ -492,3 +493,10 @@ button.chip { font: inherit; font-size: 0.9rem; cursor: pointer; }
 .badge.earned { opacity: 1; background: var(--surface-2); }
 .badge-mark { font-size: 1.3rem; line-height: 1; color: var(--accent); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* Glossary */
+.glossary { margin: 0; display: grid; gap: 10px; }
+.glossary-row { border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.glossary dt { font-weight: 700; }
+.glossary dd { margin: 2px 0 0; color: var(--ink-2); }
+@media print { .glossary-row { break-inside: avoid; } .hub-filters { display: none; } }

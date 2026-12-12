@@ -32,7 +32,6 @@ export function DeclutterRound({ item, onScored, onNext, isLast }) {
                 type="button"
                 className={`dash-tile dash-${x.kind}${choices[i] === REMOVE ? " removed" : ""}`}
                 aria-pressed={choices[i] === REMOVE}
-                aria-label={`${x.title}: ${CHOICES[choices[i]].toLowerCase()}`}
                 onClick={() => toggle(i)}
                 disabled={Boolean(result)}
                 data-testid={`tile-${i}`}
