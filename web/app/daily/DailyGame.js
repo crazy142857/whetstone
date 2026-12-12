@@ -16,6 +16,7 @@ import { BuildQueryRound } from "@/app/build-query/BuildQueryGame";
 import { GrantRound } from "@/app/grant/GrantGame";
 import { PipelineOrderRound } from "@/app/pipeline-order/PipelineOrderGame";
 import { ValueEffortRound } from "@/app/value-effort/ValueEffortGame";
+import { DeclutterRound } from "@/app/declutter/DeclutterGame";
 import { FixRuleRound } from "@/app/fix-the-rule/FixRuleGame";
 import { FeatureRound } from "@/app/feature-or-leak/FeatureGame";
 import { QuizRound } from "@/components/QuizGame";
@@ -38,6 +39,7 @@ const ROUNDS = {
   grant: GrantRound,
   "pipeline-order": PipelineOrderRound,
   "value-effort": ValueEffortRound,
+  "declutter": DeclutterRound,
   "fix-the-rule": FixRuleRound,
   "feature-or-leak": FeatureRound,
 };

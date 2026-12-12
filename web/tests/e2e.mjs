@@ -20,6 +20,7 @@ import { dealQuery, byId as queryById, startChoices as queryStart } from "../lib
 import { dealGrant, byId as grantById, rightLevels, startLevels } from "../lib/grant/score.js";
 import { dealBoxes, byId as boxById, rightBoxes, scoreBoxes } from "../lib/valueeffort/score.js";
 import { dealRules, byId as ruleById } from "../lib/fixrule/score.js";
+import { dealDeclutter, byId as dashById, rightChoices as rightTiles, scoreDeclutter } from "../lib/declutter/score.js";
 import { dealFeatures, byId as featById, rightChoices as rightFeats, startChoices as startFeats, scoreFeatures } from "../lib/features/score.js";
 import { rightChoices as rightRules, scoreRules, flagged as ruleFlags } from "../lib/fixrule/engine.js";
 import { dealOrder, byId as orderById } from "../lib/order/score.js";
@@ -423,6 +424,24 @@ try {
   await page.getByText("Your takeaways").waitFor();
   assert.ok((await page.locator("h1").textContent()).startsWith(`${featPoints} `), "feature-or-leak score");
 
+  // Dashboard Declutter: round 1 publishes as is, the rest remove the right
+  // tiles (every tile starts kept, so a click removes it).
+  await page.goto(`${BASE}/declutter?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  let dashPoints = 0;
+  for (const [i, id] of dealDeclutter(sseed).entries()) {
+    const s = dashById[id];
+    const ch = i === 0 ? s.tiles.map(() => 0) : rightTiles(s);
+    for (const [k, c] of ch.entries()) if (c === 1) await page.getByTestId(`tile-${k}`).click();
+    await page.getByRole("button", { name: /^Publish with \d+ tiles?$/ }).click();
+    await page.getByTestId("verdict").waitFor();
+    dashPoints += scoreDeclutter(s, ch).points;
+    if (i === 1) await page.screenshot({ path: `${SHOTS}/declutter-reveal.png`, fullPage: true });
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith(`${dashPoints} `), "declutter score");
+
   // Pipeline Order: round 1 runs the shuffled order, the rest are moved
   // into the steps' listed (safe) order with the arrow buttons.
   await page.goto(`${BASE}/pipeline-order?seed=${sseed}`);
@@ -540,7 +559,7 @@ try {
     await phone.screenshot({ path: `${SHOTS}/phone-${slug}.png`, fullPage: true });
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, `phone scroll: ${slug}`);
   }
-  for (const slug of ["spin", "charts", "hallucination", "install", "grain", "kpi", "dirty-data", "pick-chart", "joins", "funnel", "anonymous", "jailbreak", "unit-economics", "slow-and-pricey", "schema-change", "profile-it", "catalogue-detective", "share-link-audit", "lineage-trace", "agent-permissions", "calibration-check", "say-the-point"]) {
+  for (const slug of ["spin", "charts", "hallucination", "install", "grain", "kpi", "dirty-data", "pick-chart", "joins", "funnel", "anonymous", "jailbreak", "unit-economics", "slow-and-pricey", "schema-change", "profile-it", "catalogue-detective", "share-link-audit", "lineage-trace", "agent-permissions", "calibration-check", "say-the-point", "forecast-or-fantasy"]) {
     await phone.goto(`${BASE}/${slug}?seed=${sseed}`);
     await phone.getByRole("button", { name: "Play the challenge" }).click();
     await phone.locator(".panel").first().waitFor();
@@ -605,6 +624,13 @@ try {
     await phone.getByTestId("verdict").waitFor();
     await phone.screenshot({ path: `${SHOTS}/phone-feature-or-leak-reveal.png`, fullPage: true });
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: feature-or-leak");
+    await phone.goto(`${BASE}/declutter?seed=${sseed}`);
+    await phone.getByRole("button", { name: "Play the challenge" }).click();
+    await phone.getByTestId("tile-0").click();
+    await phone.getByRole("button", { name: /^Publish with/ }).click();
+    await phone.getByTestId("verdict").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-declutter-reveal.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: declutter");
     await phone.goto(`${BASE}/pipeline-order?seed=${sseed}`);
     await phone.getByRole("button", { name: "Play the challenge" }).click();
     await phone.getByRole("button", { name: "Run it in this order" }).click();

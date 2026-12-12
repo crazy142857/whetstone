@@ -207,6 +207,14 @@ const HAND_MADE = [
     pillar: "visualisation",
     games: [
       {
+        slug: "declutter",
+        href: "/declutter",
+        name: "Dashboard Declutter",
+        blurb:
+          "A sales manager, a warehouse supervisor, a finance director: each opens a crowded dashboard for one question. Remove the gauges, repeats and 4,000-row tables, and keep the comparison that makes a number readable.",
+        status: "live",
+      },
+      {
         slug: "redraw",
         href: "/redraw",
         name: "Redraw It",
