@@ -19,6 +19,8 @@ import { dealDial, byId as dialById, costCurve } from "../lib/costdial/engine.js
 import { dealQuery, byId as queryById, startChoices as queryStart } from "../lib/query/score.js";
 import { dealGrant, byId as grantById, rightLevels, startLevels } from "../lib/grant/score.js";
 import { dealBoxes, byId as boxById, rightBoxes, scoreBoxes } from "../lib/valueeffort/score.js";
+import { dealRules, byId as ruleById } from "../lib/fixrule/score.js";
+import { rightChoices as rightRules, scoreRules, flagged as ruleFlags } from "../lib/fixrule/engine.js";
 import { dealOrder, byId as orderById } from "../lib/order/score.js";
 import { dealRedraw, byId as redrawById, rightChoices, startChoices, scoreRedraw } from "../lib/redraw/engine.js";
 import { dealInstall, byId as insById } from "../lib/install/score.js";
@@ -384,6 +386,26 @@ try {
   await page.getByText("Your takeaways").waitFor();
   assert.ok((await page.locator("h1").textContent()).startsWith(`${boxPoints} `), "value-effort score");
 
+  // Fix the Rule: rows light up as checks change; round 1 runs with every
+  // check off, the rest with the right ones.
+  await page.goto(`${BASE}/fix-the-rule?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  let rulePoints = 0;
+  for (const [i, id] of dealRules(sseed).entries()) {
+    const s = ruleById[id];
+    const ch = i === 0 ? s.rules.map(() => 0) : rightRules(s);
+    for (const [k, o] of ch.entries()) await page.getByTestId(`rule-${k}-${o}`).click();
+    const want = ruleFlags(s, ch);
+    for (const [r, f] of want.entries()) assert.equal(await page.getByTestId(`frow-${r}`).getAttribute("data-flagged"), String(f), `${id} row ${r} lit`);
+    await page.getByRole("button", { name: "Run these checks" }).click();
+    await page.getByTestId("verdict").waitFor();
+    rulePoints += scoreRules(s, ch).points;
+    if (i === 1) await page.screenshot({ path: `${SHOTS}/fix-the-rule-reveal.png`, fullPage: true });
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith(`${rulePoints} `), "fix-the-rule score");
+
   // Pipeline Order: round 1 runs the shuffled order, the rest are moved
   // into the steps' listed (safe) order with the arrow buttons.
   await page.goto(`${BASE}/pipeline-order?seed=${sseed}`);
@@ -554,6 +576,12 @@ try {
     await phone.getByTestId("verdict").waitFor();
     await phone.screenshot({ path: `${SHOTS}/phone-value-effort-reveal.png`, fullPage: true });
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: value-effort");
+    await phone.goto(`${BASE}/fix-the-rule?seed=${sseed}`);
+    await phone.getByRole("button", { name: "Play the challenge" }).click();
+    await phone.getByRole("button", { name: "Run these checks" }).click();
+    await phone.getByTestId("verdict").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-fix-the-rule-reveal.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: fix-the-rule");
     await phone.goto(`${BASE}/pipeline-order?seed=${sseed}`);
     await phone.getByRole("button", { name: "Play the challenge" }).click();
     await phone.getByRole("button", { name: "Run it in this order" }).click();

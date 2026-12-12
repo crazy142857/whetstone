@@ -233,6 +233,14 @@ const HAND_MADE = [
     pillar: "quality",
     games: [
       {
+        slug: "fix-the-rule",
+        href: "/fix-the-rule",
+        name: "Fix the Rule",
+        blurb:
+          "Switch on and tune the checks that guard a table: catch the negative quantity, the duplicate id and the ship date before the order, without stopping the genuine big order or the valid overseas phone number.",
+        status: "live",
+      },
+      {
         slug: "bad-rows",
         href: "/bad-rows",
         name: "Bad Rows",
