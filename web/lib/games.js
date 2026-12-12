@@ -207,6 +207,19 @@ const HAND_MADE = [
     ],
   },
   {
+    pillar: "modeling",
+    games: [
+      {
+        slug: "star-builder",
+        href: "/star-builder",
+        name: "Star Schema Builder",
+        blurb:
+          "A business process and its columns. Put each one in the fact table, a dimension, or leave it out, then test your star against the questions the business actually asks.",
+        status: "live",
+      },
+    ],
+  },
+  {
     pillar: "security",
     games: [
       {

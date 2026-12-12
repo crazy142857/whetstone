@@ -24,6 +24,7 @@ import { dealSql, byId as sqlById } from "../lib/sqlfree/score.js";
 import { dealPhish, byId as phishById, rightChoices as rightMail, scorePhish } from "../lib/phish/score.js";
 import { dealSetup, byId as setupById } from "../lib/agentsetup/score.js";
 import { bestLevels as bestSetup, scoreSetup, startLevels as fullSetup } from "../lib/agentsetup/engine.js";
+import { dealStar, byId as starById, rightPlaces as rightStar, scoreStar } from "../lib/starbuild/score.js";
 import { dealDeclutter, byId as dashById, rightChoices as rightTiles, scoreDeclutter } from "../lib/declutter/score.js";
 import { dealFeatures, byId as featById, rightChoices as rightFeats, startChoices as startFeats, scoreFeatures } from "../lib/features/score.js";
 import { rightChoices as rightRules, scoreRules, flagged as ruleFlags } from "../lib/fixrule/engine.js";
@@ -510,6 +511,25 @@ try {
   await page.getByText("Your takeaways").waitFor();
   assert.ok((await page.locator("h1").textContent()).startsWith(`${setupPoints} `), "agent-setup score");
 
+  // Star Schema Builder: round 1 puts everything in the fact, the rest
+  // place every column right.
+  await page.goto(`${BASE}/star-builder?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  let starPoints = 0;
+  for (const [i, id] of dealStar(sseed).entries()) {
+    const s = starById[id];
+    const pl = i === 0 ? s.cols.map(() => 0) : rightStar(s);
+    for (const [k, t] of pl.entries()) await page.getByTestId(`col-${k}-${t}`).click();
+    await page.getByRole("button", { name: "Test the model" }).click();
+    await page.getByTestId("verdict").waitFor();
+    assert.equal(await page.getByTestId("star-question").count(), s.questions.length);
+    starPoints += scoreStar(s, pl).points;
+    if (i === 0) await page.screenshot({ path: `${SHOTS}/star-builder-reveal.png`, fullPage: true });
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith(`${starPoints} `), "star-builder score");
+
   // Pipeline Order: round 1 runs the shuffled order, the rest are moved
   // into the steps' listed (safe) order with the arrow buttons.
   await page.goto(`${BASE}/pipeline-order?seed=${sseed}`);
@@ -563,7 +583,7 @@ try {
     assert.equal(await page.locator(".daily-game").textContent(), `From ${GAMES.find((g) => g.slug === game).name}`);
     const opt = page.locator(".panel .options .btn, .panel .choices .btn");
     // Sorting rounds (Value or Effort) need every item placed first.
-    const firstBoxes = page.locator('[data-testid^="box-"][data-testid$="-0"]');
+    const firstBoxes = page.locator('[data-testid^="box-"][data-testid$="-0"], [data-testid^="col-"][data-testid$="-0"]');
     for (let k = 0; k < (await firstBoxes.count()); k++) await firstBoxes.nth(k).click();
     if (await opt.count()) await opt.first().click();
     else await page.locator(".panel .btn-primary").first().click();
@@ -757,6 +777,13 @@ try {
     await phone.getByRole("button", { name: "Run the day" }).click();
     await phone.getByTestId("verdict").waitFor();
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: agent-setup reveal");
+    await phone.goto(`${BASE}/star-builder?seed=${sseed}`);
+    await phone.getByRole("button", { name: "Play the challenge" }).click();
+    for (let k = 0; k < (await phone.locator('[data-testid^="col-"][data-testid$="-0"]').count()); k++) await phone.getByTestId(`col-${k}-0`).click();
+    await phone.getByRole("button", { name: "Test the model" }).click();
+    await phone.getByTestId("verdict").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-star-builder-reveal.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: star-builder");
     await phone.goto(`${BASE}/pipeline-order?seed=${sseed}`);
     await phone.getByRole("button", { name: "Play the challenge" }).click();
     await phone.getByRole("button", { name: "Run it in this order" }).click();

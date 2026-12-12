@@ -511,3 +511,13 @@ button.chip { font: inherit; font-size: 0.9rem; cursor: pointer; }
 .agent-out.good { color: var(--good); }
 .agent-out.bad { color: var(--bad); }
 .pill-warn { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); }
+
+/* Star Schema Builder */
+.star-tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+.star-table { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-width: 0; min-height: 70px; }
+.star-table.fact { border: 2px solid var(--accent); }
+.star-table.out { border-style: dashed; }
+.star-table ul { list-style: none; padding: 0; margin: 4px 0 0; font-size: 0.85rem; }
+.star-questions { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 4px; }
+.star-questions .good { color: var(--good); }
+.star-questions .bad { color: var(--bad); }

@@ -17,6 +17,7 @@ import { SCENARIOS as QUERY } from "./query/scenarios.js";
 import { SCENARIOS as GRANT } from "./grant/scenarios.js";
 import { SCENARIOS as ORDER } from "./order/scenarios.js";
 import { SCENARIOS as VALUE_EFFORT } from "./valueeffort/scenarios.js";
+import { SCENARIOS as STAR_BUILDER } from "./starbuild/scenarios.js";
 import { SCENARIOS as AGENT_SETUP } from "./agentsetup/scenarios.js";
 import { SCENARIOS as PHISHING_INBOX } from "./phish/scenarios.js";
 import { SCENARIOS as DECLUTTER } from "./declutter/scenarios.js";
@@ -43,6 +44,7 @@ export const DAILY_POOL = {
   grant: GRANT,
   "pipeline-order": ORDER,
   "value-effort": VALUE_EFFORT,
+  "star-builder": STAR_BUILDER,
   "agent-setup": AGENT_SETUP,
   "phishing-inbox": PHISHING_INBOX,
   "declutter": DECLUTTER,
