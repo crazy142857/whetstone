@@ -20,6 +20,7 @@ import { dealQuery, byId as queryById, startChoices as queryStart } from "../lib
 import { dealGrant, byId as grantById, rightLevels, startLevels } from "../lib/grant/score.js";
 import { dealBoxes, byId as boxById, rightBoxes, scoreBoxes } from "../lib/valueeffort/score.js";
 import { dealRules, byId as ruleById } from "../lib/fixrule/score.js";
+import { dealSql, byId as sqlById } from "../lib/sqlfree/score.js";
 import { dealDeclutter, byId as dashById, rightChoices as rightTiles, scoreDeclutter } from "../lib/declutter/score.js";
 import { dealFeatures, byId as featById, rightChoices as rightFeats, startChoices as startFeats, scoreFeatures } from "../lib/features/score.js";
 import { rightChoices as rightRules, scoreRules, flagged as ruleFlags } from "../lib/fixrule/engine.js";
@@ -442,6 +443,30 @@ try {
   await page.getByText("Your takeaways").waitFor();
   assert.ok((await page.locator("h1").textContent()).startsWith(`${dashPoints} `), "declutter score");
 
+  // Write the Query: round 1 checks the trap first (wrong, a try used), then
+  // the answer (60); the rest check the answer first time (100).
+  await page.goto(`${BASE}/write-the-query?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  let sqlPoints = 0;
+  for (const [i, id] of dealSql(sseed).entries()) {
+    const s = sqlById[id];
+    const check = page.getByRole("button", { name: "Check my answer" });
+    await check.and(page.locator(":enabled")).waitFor();
+    if (i === 0) {
+      await page.getByTestId("sql-input").fill(s.trap);
+      await check.click();
+      await page.getByTestId("sql-note").waitFor();
+    }
+    await page.getByTestId("sql-input").fill(s.answer);
+    await check.click();
+    await page.getByTestId("verdict").waitFor();
+    sqlPoints += i === 0 ? 60 : 100;
+    if (i === 0) await page.screenshot({ path: `${SHOTS}/write-the-query-reveal.png`, fullPage: true });
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith(`${sqlPoints} `), "write-the-query score");
+
   // Pipeline Order: round 1 runs the shuffled order, the rest are moved
   // into the steps' listed (safe) order with the arrow buttons.
   await page.goto(`${BASE}/pipeline-order?seed=${sseed}`);
@@ -631,6 +656,12 @@ try {
     await phone.getByTestId("verdict").waitFor();
     await phone.screenshot({ path: `${SHOTS}/phone-declutter-reveal.png`, fullPage: true });
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: declutter");
+    await phone.goto(`${BASE}/write-the-query?seed=${sseed}`);
+    await phone.getByRole("button", { name: "Play the challenge" }).click();
+    await phone.getByRole("button", { name: "Show me an answer" }).click();
+    await phone.getByTestId("verdict").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-write-the-query-reveal.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: write-the-query");
     await phone.goto(`${BASE}/pipeline-order?seed=${sseed}`);
     await phone.getByRole("button", { name: "Play the challenge" }).click();
     await phone.getByRole("button", { name: "Run it in this order" }).click();

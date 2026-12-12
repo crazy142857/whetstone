@@ -467,3 +467,8 @@ button.chip { font: inherit; font-size: 0.9rem; cursor: pointer; }
 .dash-tile.removed strong { text-decoration: line-through; }
 .dash-kind { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
 @media (max-width: 520px) { .dash { grid-template-columns: 1fr; } }
+.sql-editor { width: 100%; box-sizing: border-box; margin-top: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.95rem; line-height: 1.45; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); resize: vertical; }
+.sql-editor:focus { outline: 3px solid var(--accent); outline-offset: 1px; }
+.sql-schema { margin-top: 6px; font-size: 0.9rem; }
+.sql-schema summary { cursor: pointer; font-weight: 600; }
+.sql-schema ul { margin: 6px 0 0; padding-left: 18px; }

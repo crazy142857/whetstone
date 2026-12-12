@@ -130,6 +130,14 @@ const HAND_MADE = [
     pillar: "analytics",
     games: [
       {
+        slug: "write-the-query",
+        href: "/write-the-query",
+        name: "Write the Query",
+        blurb:
+          "Real SQL in your browser against a small shop's database. Answer the shop's questions, and dodge the classic traps: cancelled orders, NULLs that hide rows, joins that count an order twice.",
+        status: "live",
+      },
+      {
         slug: "spin",
         href: "/spin",
         name: "Stat or Spin",
