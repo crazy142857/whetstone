@@ -202,6 +202,14 @@ const HAND_MADE = [
     pillar: "security",
     games: [
       {
+        slug: "phishing-inbox",
+        href: "/phishing-inbox",
+        name: "Phishing Inbox",
+        blurb:
+          "Four emails, some real, some not. Read the address, check where the link really goes, and report only the fakes, without crying wolf on the real ones.",
+        status: "live",
+      },
+      {
         slug: "grant",
         href: "/grant",
         name: "Grant It",

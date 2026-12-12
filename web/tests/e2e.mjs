@@ -21,6 +21,7 @@ import { dealGrant, byId as grantById, rightLevels, startLevels } from "../lib/g
 import { dealBoxes, byId as boxById, rightBoxes, scoreBoxes } from "../lib/valueeffort/score.js";
 import { dealRules, byId as ruleById } from "../lib/fixrule/score.js";
 import { dealSql, byId as sqlById } from "../lib/sqlfree/score.js";
+import { dealPhish, byId as phishById, rightChoices as rightMail, scorePhish } from "../lib/phish/score.js";
 import { dealDeclutter, byId as dashById, rightChoices as rightTiles, scoreDeclutter } from "../lib/declutter/score.js";
 import { dealFeatures, byId as featById, rightChoices as rightFeats, startChoices as startFeats, scoreFeatures } from "../lib/features/score.js";
 import { rightChoices as rightRules, scoreRules, flagged as ruleFlags } from "../lib/fixrule/engine.js";
@@ -468,6 +469,23 @@ try {
   await page.getByText("Your takeaways").waitFor();
   assert.ok((await page.locator("h1").textContent()).startsWith(`${sqlPoints} `), "write-the-query score");
 
+  // Phishing Inbox: round 1 reports nothing, the rest report the fakes.
+  await page.goto(`${BASE}/phishing-inbox?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  let phishPoints = 0;
+  for (const [i, id] of dealPhish(sseed).entries()) {
+    const s = phishById[id];
+    const ch = i === 0 ? s.emails.map(() => 0) : rightMail(s);
+    for (const [k, c] of ch.entries()) if (c === 1) await page.getByTestId(`report-${k}`).click();
+    await page.getByRole("button", { name: /^Done: \d+ reported$/ }).click();
+    await page.getByTestId("verdict").waitFor();
+    phishPoints += scorePhish(s, ch).points;
+    if (i === 1) await page.screenshot({ path: `${SHOTS}/phishing-reveal.png`, fullPage: true });
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith(`${phishPoints} `), "phishing score");
+
   // Pipeline Order: round 1 runs the shuffled order, the rest are moved
   // into the steps' listed (safe) order with the arrow buttons.
   await page.goto(`${BASE}/pipeline-order?seed=${sseed}`);
@@ -692,6 +710,13 @@ try {
     await phone.getByTestId("verdict").waitFor();
     await phone.screenshot({ path: `${SHOTS}/phone-write-the-query-reveal.png`, fullPage: true });
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: write-the-query");
+    await phone.goto(`${BASE}/phishing-inbox?seed=${sseed}`);
+    await phone.getByRole("button", { name: "Play the challenge" }).click();
+    await phone.getByTestId("report-0").click();
+    await phone.getByRole("button", { name: /^Done:/ }).click();
+    await phone.getByTestId("verdict").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-phishing-reveal.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: phishing-inbox");
     await phone.goto(`${BASE}/pipeline-order?seed=${sseed}`);
     await phone.getByRole("button", { name: "Play the challenge" }).click();
     await phone.getByRole("button", { name: "Run it in this order" }).click();

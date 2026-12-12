@@ -472,3 +472,16 @@ button.chip { font: inherit; font-size: 0.9rem; cursor: pointer; }
 .sql-schema { margin-top: 6px; font-size: 0.9rem; }
 .sql-schema summary { cursor: pointer; font-weight: 600; }
 .sql-schema ul { margin: 6px 0 0; padding-left: 18px; }
+
+/* Phishing Inbox */
+.inbox { display: grid; gap: 10px; }
+.mail { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface); min-width: 0; }
+.mail.reported { border-color: var(--bad); background: var(--surface-2); }
+.mail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.mail-addr { font-size: 0.85rem; font-weight: 500; color: var(--ink-3); }
+.mail-subject { font-weight: 600; margin-top: 2px; }
+.mail-body { margin: 8px 0 0; }
+.mail-meta { margin: 6px 0 0; font-size: 0.9rem; overflow-wrap: anywhere; }
+.mail-link { color: var(--ink); text-decoration: underline; }
+.btn-small { padding: 6px 12px; font-size: 0.9rem; flex: none; }
+.btn-danger { background: var(--bad); border-color: var(--bad); color: #fff; }

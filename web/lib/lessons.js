@@ -13,6 +13,7 @@ import { QUERY_LESSONS } from "./query/scenarios.js";
 import { GRANT_LESSONS } from "./grant/scenarios.js";
 import { ORDER_LESSONS } from "./order/scenarios.js";
 import { VE_LESSONS } from "./valueeffort/scenarios.js";
+import { PHISH_LESSONS } from "./phish/scenarios.js";
 import { SQL_LESSONS } from "./sqlfree/scenarios.js";
 import { DECLUTTER_LESSONS } from "./declutter/scenarios.js";
 import { FEATURE_LESSONS } from "./features/scenarios.js";
@@ -26,6 +27,7 @@ const ROW_GAMES = {
   grant: { name: "Grant It", href: "/grant" },
   "pipeline-order": { name: "Pipeline Order", href: "/pipeline-order" },
   "value-effort": { name: "Value or Effort", href: "/value-effort" },
+  "phishing-inbox": { name: "Phishing Inbox", href: "/phishing-inbox" },
   "write-the-query": { name: "Write the Query", href: "/write-the-query" },
   "declutter": { name: "Dashboard Declutter", href: "/declutter" },
   "feature-or-leak": { name: "Feature or Leak", href: "/feature-or-leak" },
@@ -33,7 +35,7 @@ const ROW_GAMES = {
 };
 import { PILLARS, pillarOfGame } from "./games.js";
 
-export const ALL_LESSONS = { ...SECURITY_LESSONS, ...DATA_LESSONS, ...QUIZ_LESSONS, ...ROW_LESSONS, ...DIAL_LESSONS, ...REDRAW_LESSONS, ...QUERY_LESSONS, ...GRANT_LESSONS, ...ORDER_LESSONS, ...VE_LESSONS, ...RULE_LESSONS, ...FEATURE_LESSONS, ...DECLUTTER_LESSONS, ...SQL_LESSONS };
+export const ALL_LESSONS = { ...SECURITY_LESSONS, ...DATA_LESSONS, ...QUIZ_LESSONS, ...ROW_LESSONS, ...DIAL_LESSONS, ...REDRAW_LESSONS, ...QUERY_LESSONS, ...GRANT_LESSONS, ...ORDER_LESSONS, ...VE_LESSONS, ...RULE_LESSONS, ...FEATURE_LESSONS, ...DECLUTTER_LESSONS, ...SQL_LESSONS, ...PHISH_LESSONS };
 export const LESSON_GAMES = { ...SECURITY_GAMES, ...DATA_GAMES, ...QUIZ_GAMES, ...ROW_GAMES };
 
 // The field guide's parts: one per pillar that has lessons, in pillar order.
