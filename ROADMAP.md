@@ -62,25 +62,24 @@
   (quiz); hub search and filters; a learning path per pillar; spaced
   review of weak spots; badges; glossary; page for teams; share card;
   accessibility check with axe-core.
+- **v0.6.0**: Set Up the Agent, Star Schema Builder, Build the Flow,
+  Pipeline Tycoon, Match the Records, Classify It (hands-on); Cohort Check,
+  Policy or Not? (quiz); "More traps" correlation practice (restricted
+  range, fans, clusters, look-alikes, mixed).
 
 ## Next
 - **Grow each pillar to several games.** The quiz engine makes a new
   scenario game one file; candidates per pillar are on the ideas page
-  (Claude artifact "Whetstone: ideas to expand it"). Hands-on formats beat
-  multiple choice where they fit: drag-to-model a star schema (modeling),
-  a pipeline you wire and stress (engineering), an agent permissions
-  builder (AI security).
+  (Claude artifact "Whetstone: what's left to build"). Hands-on formats
+  beat multiple choice where they fit: Quarter Planner (strategy) and
+  Build the Chart (visualisation) are next. A separate Confusion Matrix
+  game was dropped: Cost Dial already has the threshold and the matrix.
 - **Team leaderboard and synced stats.** Needs identity and storage: read
   the player from Cloudflare Access's `Cf-Access-Authenticated-User-Email`
   header (verify the `Cf-Access-Jwt-Assertion` JWT, don't trust the header
   alone), and Postgres + Prisma like Groundwork/Lampstand for scores.
 - **Daily puzzle, team view**: everyone already gets the same rounds each
   day; team results the next morning need the leaderboard's storage.
-- More trap types for Guess the Correlation+: restricted range,
-  heteroscedastic fans, clusters, Anscombe-style lookalikes. Adding a kind
-  to `roundKind` would change the rounds every existing challenge link
-  deals, so add them as a new mode (or new practice kinds), not to the
-  main game's sequence.
 
 - **Crack the Codename live mode**: a real model behind an env key, cheap
   model, daily message cap, same guards (see CLAUDE.md). Parked by Ivan's
@@ -92,4 +91,3 @@
 
 ## Later games (ideas)
 - **Prompt Golf**: reach a target output with the shortest prompt.
-- **Pipeline Tycoon**: build a data pipeline that survives a week of bad data.

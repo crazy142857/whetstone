@@ -28,6 +28,8 @@ import orchestrate from "./games/orchestrate.js";
 import schemachange from "./games/schemachange.js";
 import value from "./games/value.js";
 import makeitstick from "./games/makeitstick.js";
+import cohort from "./games/cohort.js";
+import policyornot from "./games/policyornot.js";
 import jailbreak from "./games/jailbreak.js";
 import rollout from "./games/rollout.js";
 import realfake from "./games/realfake.js";
@@ -54,7 +56,7 @@ import poisoned from "./games/poisoned.js";
 import whoowns from "./games/whoowns.js";
 import canvas from "./games/canvas.js";
 
-export const QUIZZES = [jailbreak, rollout, realfake, agentperms, poisoned, strategy, prioritise, canvas, value, makeitstick, governance, whoowns, retention, definitions, catalogue, security, anonymous, breach, sharelinks, architecture, batchstream, slowpricey, buildbuy, modeling, joins, starschema, history, engineering, orchestrate, schemachange, lineage, quality, checks, rootcause, profile, abtest, sqlbugs, calibration, business, funnel, unitecon, gaming, forecast, pickchart, fixchart, colour, saythepoint, ml, leakhunt, threshold, drift];
+export const QUIZZES = [jailbreak, rollout, realfake, agentperms, poisoned, strategy, prioritise, canvas, value, makeitstick, governance, whoowns, retention, policyornot, definitions, catalogue, security, anonymous, breach, sharelinks, architecture, batchstream, slowpricey, buildbuy, modeling, joins, starschema, history, engineering, orchestrate, schemachange, lineage, quality, checks, rootcause, profile, abtest, sqlbugs, calibration, business, funnel, unitecon, cohort, gaming, forecast, pickchart, fixchart, colour, saythepoint, ml, leakhunt, threshold, drift];
 
 export const QUIZ_BY_SLUG = Object.fromEntries(QUIZZES.map((q) => [q.slug, q]));
 

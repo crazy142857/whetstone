@@ -54,6 +54,20 @@ spaced review of weak spots (`/review`), badges on My stats, a glossary
 (`/glossary`), a page for teams (`/teams`), a share card for challenge
 links, and an automatic accessibility check (`npm run test:a11y`).
 
+v0.6.0 adds eight games (80 on the hub), six of them hands-on builders:
+Set Up the Agent (give an AI agent tool access, then watch a day of tasks,
+some of them traps), Star Schema Builder (place columns in fact and
+dimension tables, then see which questions the model answers), Build the
+Flow (pick ingest, storage and serving to meet a brief on freshness, cost
+and access), Pipeline Tycoon (buy safeguards within a budget and survive a
+week of messy loads), Match the Records (merge duplicate customers without
+merging two people) and Classify It (label a team drive's files and see who
+could open each). Two scenario games: Cohort Check (retention tables) and
+Policy or Not? (policy, standard, procedure or guideline). Guess the
+Correlation+ gets "More traps" in practice: restricted range, fan-shaped
+spread, clusters, same r with a different picture, and a mixed mode. The
+main game's rounds, and so its challenge links, are unchanged.
+
 ## Stack
 
 Next.js 16.4.6 (exact pin), React 19.3.1, plain JavaScript and CSS, Node 26

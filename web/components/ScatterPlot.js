@@ -1,6 +1,8 @@
 "use client";
 
+import { useId } from "react";
 import { linearFit } from "@/lib/correlation/stats";
+import { SHAPE_LABELS } from "@/lib/correlation/rounds";
 
 const SIZE = 480;
 const GROUP_COLORS = ["var(--g0)", "var(--g1)", "var(--g2)", "var(--g3)"];
@@ -25,21 +27,25 @@ function fitLine(pts, sx, sy, xRange) {
 // The round's scatter plot. Before the guess it shows plain dots (traps
 // look like any other round); with `revealed` it adds the explanation's
 // overlays: best-fit lines, the outlier, group colours, the curve.
-export default function ScatterPlot({ round, revealed }) {
+export default function ScatterPlot({ round, revealed, label, dot }) {
   const { points, kind, reveal, labels } = round;
+  const clipId = `plot-area${useId().replace(/:/g, "")}`;
   const hasLabels = Boolean(labels);
   const m = { l: hasLabels ? 34 : 14, r: 14, t: 14, b: hasLabels ? 34 : 14 };
-  const [xLo, xHi] = bounds(points.map((p) => p.x));
-  const [yLo, yHi] = bounds(points.map((p) => p.y));
+  // Restricted range: on reveal the plot zooms out to the whole population.
+  const hidden = revealed && kind === "range" ? reveal.hidden : [];
+  const span = hidden.length ? [...points, ...hidden] : points;
+  const [xLo, xHi] = bounds(span.map((p) => p.x));
+  const [yLo, yHi] = bounds(span.map((p) => p.y));
   const w = SIZE - m.l - m.r;
   const h = SIZE - m.t - m.b;
   const sx = (x) => m.l + ((x - xLo) / (xHi - xLo)) * w;
   const sy = (y) => m.t + h - ((y - yLo) / (yHi - yLo)) * h;
-  const dotR = points.length > 90 ? 4 : 5;
+  const dotR = dot || (points.length > 90 ? 4 : 5);
 
   const overlays = [];
   if (revealed) {
-    if (kind === "simpson") {
+    if (kind === "simpson" || kind === "clusters") {
       const groups = reveal.groupR.length;
       for (let g = 0; g < groups; g++) {
         const gp = points.filter((p) => p.g === g);
@@ -55,6 +61,22 @@ export default function ScatterPlot({ round, revealed }) {
       overlays.push(
         <line key="with" {...fitLine(points, sx, sy, [xLo, xHi])} stroke="var(--bad)" strokeWidth="2.5" strokeDasharray="6 5" />,
         <line key="without" {...fitLine(rest, sx, sy, [xLo, xHi])} stroke="var(--good)" strokeWidth="2.5" />,
+      );
+    } else if (kind === "range") {
+      overlays.push(
+        <line key="full" {...fitLine(span, sx, sy, [xLo, xHi])} stroke="var(--good)" strokeWidth="2.5" />,
+        <line key="cut" x1={sx(Math.min(...points.map((p) => p.x)))} x2={sx(Math.min(...points.map((p) => p.x)))} y1={m.t} y2={m.t + h} stroke="var(--ink-3)" strokeWidth="2" strokeDasharray="6 5" />,
+      );
+    } else if (kind === "fan") {
+      const { a, b } = linearFit(points.map((p) => p.x), points.map((p) => p.y));
+      const lo = reveal.spreadLow * 2;
+      const hi = reveal.spreadHigh * 2;
+      // Band of +/- 2 spreads, narrow at the left third, wide at the right.
+      const at = (x, f) => a + b * x + f * Math.max(lo / 2, lo + ((hi - lo) * (x - 1 / 6)) / (2 / 3));
+      const d = `M${sx(xLo)},${sy(at(xLo, 1))} L${sx(xHi)},${sy(at(xHi, 1))} L${sx(xHi)},${sy(at(xHi, -1))} L${sx(xLo)},${sy(at(xLo, -1))} Z`;
+      overlays.push(
+        <path key="band" d={d} fill="var(--accent)" fillOpacity="0.12" stroke="var(--accent)" strokeOpacity="0.5" />,
+        <line key="lin" {...fitLine(points, sx, sy, [xLo, xHi])} stroke="var(--accent)" strokeWidth="2.5" />,
       );
     } else if (kind === "curve" && reveal.curve) {
       const [c0, c1, c2] = reveal.curve;
@@ -75,16 +97,16 @@ export default function ScatterPlot({ round, revealed }) {
   }
 
   const fillFor = (p) => {
-    if (revealed && kind === "simpson") return GROUP_COLORS[p.g];
+    if (revealed && (kind === "simpson" || kind === "clusters")) return GROUP_COLORS[p.g];
     if (revealed && kind === "outlier" && p.hl) return "var(--bad)";
     return "var(--dot)";
   };
 
   const grid = [0.25, 0.5, 0.75];
   return (
-    <svg className="plot" viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={`Scatter plot of ${points.length} points`}>
+    <svg className="plot" viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={label || `Scatter plot of ${points.length} points`}>
       <defs>
-        <clipPath id="plot-area">
+        <clipPath id={clipId}>
           <rect x={m.l} y={m.t} width={w} height={h} />
         </clipPath>
       </defs>
@@ -95,7 +117,10 @@ export default function ScatterPlot({ round, revealed }) {
           <line y1={m.t + f * h} y2={m.t + f * h} x1={m.l} x2={m.l + w} />
         </g>
       ))}
-      <g clipPath="url(#plot-area)">
+      <g clipPath={`url(#${clipId})`}>
+        {hidden.map((p, i) => (
+          <circle key={`h${i}`} cx={sx(p.x)} cy={sy(p.y)} r={dotR - 1} fill="var(--ink-3)" fillOpacity="0.35" />
+        ))}
         {points.map((p, i) => (
           <circle key={i} cx={sx(p.x)} cy={sy(p.y)} r={dotR} fill={fillFor(p)} fillOpacity={revealed && kind === "outlier" && !p.hl ? 0.55 : 0.8} />
         ))}
@@ -124,7 +149,22 @@ export function PlotLegend({ round }) {
       {text}
     </span>
   );
-  if (kind === "simpson")
+  if (kind === "range")
+    return (
+      <div className="legend">
+        {item("var(--dot)", `Only ${reveal.who}`)}
+        {item("var(--ink-3)", "Everyone left out")}
+        {item("var(--good)", "Trend for everyone")}
+      </div>
+    );
+  if (kind === "fan")
+    return (
+      <div className="legend">
+        {item("var(--accent)", "Best straight line")}
+        {item("var(--accent)", "Where most points fall", true)}
+      </div>
+    );
+  if (kind === "simpson" || kind === "clusters")
     return (
       <div className="legend">
         {reveal.groupR.map((_, g) => item(GROUP_COLORS[g], `Group ${String.fromCharCode(65 + g)}`))}
@@ -175,6 +215,20 @@ export function TimeSeries({ round }) {
         <span><i style={{ background: "var(--g0)" }} />{round.labels.x}</span>
         <span><i style={{ background: "var(--g1)" }} />{round.labels.y}</span>
       </div>
+    </div>
+  );
+}
+
+// For look-alike rounds: the other shapes with exactly the same r.
+export function Lookalikes({ round }) {
+  return (
+    <div className="mini-plots" data-testid="lookalikes">
+      {round.reveal.companions.map((c) => (
+        <figure key={c.shape}>
+          <ScatterPlot round={{ points: c.points, kind: "plain", reveal: {} }} revealed={false} dot={11} label={`${SHAPE_LABELS[c.shape]} with r = ${c.r.toFixed(2)}`} />
+          <figcaption>{SHAPE_LABELS[c.shape]}</figcaption>
+        </figure>
+      ))}
     </div>
   );
 }

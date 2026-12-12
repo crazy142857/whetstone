@@ -77,6 +77,14 @@ const HAND_MADE = [
     pillar: "ai-security",
     games: [
       {
+        slug: "agent-setup",
+        href: "/agent-setup",
+        name: "Set Up the Agent",
+        blurb:
+          "An AI agent with full access to email, files and payments. Turn each tool down to what the job needs, then watch its day, including the instructions slipped into what it reads.",
+        status: "live",
+      },
+      {
         slug: "injection",
         href: "/injection",
         name: "Spot the Injection",
@@ -176,6 +184,14 @@ const HAND_MADE = [
     pillar: "engineering",
     games: [
       {
+        slug: "pipeline-tycoon",
+        href: "/pipeline-tycoon",
+        name: "Pipeline Tycoon",
+        blurb:
+          "A nightly pipeline, last month's incidents and a few days of engineering time. Build the safeguards that matter, then run a week of resent files, renamed columns and half-arrived data.",
+        status: "live",
+      },
+      {
         slug: "pipeline-order",
         href: "/pipeline-order",
         name: "Pipeline Order",
@@ -199,8 +215,42 @@ const HAND_MADE = [
     ],
   },
   {
+    pillar: "modeling",
+    games: [
+      {
+        slug: "star-builder",
+        href: "/star-builder",
+        name: "Star Schema Builder",
+        blurb:
+          "A business process and its columns. Put each one in the fact table, a dimension, or leave it out, then test your star against the questions the business actually asks.",
+        status: "live",
+      },
+    ],
+  },
+  {
+    pillar: "architecture",
+    games: [
+      {
+        slug: "build-the-flow",
+        href: "/build-the-flow",
+        name: "Build the Flow",
+        blurb:
+          "A brief from the business: how fresh, how much, who may see it. Pick how the data gets in, where it lives and how it reaches people, then check your design against the brief.",
+        status: "live",
+      },
+    ],
+  },
+  {
     pillar: "security",
     games: [
+      {
+        slug: "classify-it",
+        href: "/classify-it",
+        name: "Classify It",
+        blurb:
+          "Label a team drive Public, Internal, Confidential or Restricted, then see who could have opened each file.",
+        status: "live",
+      },
       {
         slug: "phishing-inbox",
         href: "/phishing-inbox",
@@ -265,6 +315,14 @@ const HAND_MADE = [
     pillar: "quality",
     games: [
       {
+        slug: "match-records",
+        href: "/match-records",
+        name: "Match the Records",
+        blurb:
+          "Merge duplicate customers without merging two different people who share a name.",
+        status: "live",
+      },
+      {
         slug: "fix-the-rule",
         href: "/fix-the-rule",
         name: "Fix the Rule",
@@ -289,12 +347,6 @@ const HAND_MADE = [
         slug: "prompt-golf",
         name: "Prompt Golf",
         blurb: "Get a model to produce the target output in as few words as you can.",
-        status: "soon",
-      },
-      {
-        slug: "pipeline-tycoon",
-        name: "Pipeline Tycoon",
-        blurb: "Wire sources, transforms and checks into a pipeline that survives a week of messy data.",
         status: "soon",
       },
     ],

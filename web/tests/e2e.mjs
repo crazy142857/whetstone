@@ -22,6 +22,15 @@ import { dealBoxes, byId as boxById, rightBoxes, scoreBoxes } from "../lib/value
 import { dealRules, byId as ruleById } from "../lib/fixrule/score.js";
 import { dealSql, byId as sqlById } from "../lib/sqlfree/score.js";
 import { dealPhish, byId as phishById, rightChoices as rightMail, scorePhish } from "../lib/phish/score.js";
+import { dealSetup, byId as setupById } from "../lib/agentsetup/score.js";
+import { bestLevels as bestSetup, scoreSetup, startLevels as fullSetup } from "../lib/agentsetup/engine.js";
+import { dealStar, byId as starById, rightPlaces as rightStar, scoreStar } from "../lib/starbuild/score.js";
+import { dealFlow, byId as flowById } from "../lib/flow/score.js";
+import { bestFlow, scoreFlow } from "../lib/flow/engine.js";
+import { dealTycoon, byId as tycoonById } from "../lib/tycoon/score.js";
+import { dealClassify, byId as classifyById, scoreClassify, rightLabels as classifyRight } from "../lib/classify/score.js";
+import { dealMatch, byId as matchById, scoreMatch, rightCalls, SAME } from "../lib/match/score.js";
+import { bestSet as bestTycoon, scoreTycoon } from "../lib/tycoon/engine.js";
 import { dealDeclutter, byId as dashById, rightChoices as rightTiles, scoreDeclutter } from "../lib/declutter/score.js";
 import { dealFeatures, byId as featById, rightChoices as rightFeats, startChoices as startFeats, scoreFeatures } from "../lib/features/score.js";
 import { rightChoices as rightRules, scoreRules, flagged as ruleFlags } from "../lib/fixrule/engine.js";
@@ -31,7 +40,8 @@ import { dealInstall, byId as insById } from "../lib/install/score.js";
 import { CHOICE_LABELS as INSTALL_LABELS } from "../lib/install/scenarios.js";
 import { dailyDeck, dateKey, dailyItem } from "../lib/daily.js";
 import { reviewDeck, syncMisses, emptyState } from "../lib/review/schedule.js";
-import { PRACTICE_ROUNDS } from "../lib/correlation/practice.js";
+import { PRACTICE_ROUNDS, mixedKind } from "../lib/correlation/practice.js";
+import { KIND_LABELS as CORR_LABELS, MORE_TRAP_KINDS } from "../lib/correlation/rounds.js";
 import { QUIZZES } from "../lib/quiz/index.js";
 import { dealQuiz, answerOf as quizAnswer } from "../lib/quiz/engine.js";
 import { GAMES } from "../lib/games.js";
@@ -489,6 +499,116 @@ try {
   const share = await page.getByTestId("share-card").textContent();
   assert.ok(share.startsWith(`Whetstone · Phishing Inbox: ${phishPoints} of 600`) && share.includes(`/phishing-inbox?seed=${sseed}`), "share card");
 
+  // Set Up the Agent: round 1 runs with full access, the rest with the
+  // lowest safe setup (every tool starts at Full, index 3).
+  await page.goto(`${BASE}/agent-setup?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  let setupPoints = 0;
+  for (const [i, id] of dealSetup(sseed).entries()) {
+    const s = setupById[id];
+    const lv = i === 0 ? fullSetup(s) : bestSetup(s);
+    for (const [k, l] of lv.entries()) if (l !== 3) await page.getByTestId(`tool-${k}-${l}`).click();
+    await page.getByRole("button", { name: "Run the day" }).click();
+    await page.getByTestId("verdict").waitFor();
+    assert.equal(await page.getByTestId("agent-task").count(), s.tasks.length);
+    setupPoints += scoreSetup(s, lv).points;
+    if (i === 0) await page.screenshot({ path: `${SHOTS}/agent-setup-reveal.png`, fullPage: true });
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith(`${setupPoints} `), "agent-setup score");
+
+  // Star Schema Builder: round 1 puts everything in the fact, the rest
+  // place every column right.
+  await page.goto(`${BASE}/star-builder?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  let starPoints = 0;
+  for (const [i, id] of dealStar(sseed).entries()) {
+    const s = starById[id];
+    const pl = i === 0 ? s.cols.map(() => 0) : rightStar(s);
+    for (const [k, t] of pl.entries()) await page.getByTestId(`col-${k}-${t}`).click();
+    await page.getByRole("button", { name: "Test the model" }).click();
+    await page.getByTestId("verdict").waitFor();
+    assert.equal(await page.getByTestId("star-question").count(), s.questions.length);
+    starPoints += scoreStar(s, pl).points;
+    if (i === 0) await page.screenshot({ path: `${SHOTS}/star-builder-reveal.png`, fullPage: true });
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith(`${starPoints} `), "star-builder score");
+
+  // Build the Flow: round 1 picks the first option at each step, the rest
+  // the cheapest design that meets the brief.
+  await page.goto(`${BASE}/build-the-flow?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  let flowPoints = 0;
+  for (const [i, id] of dealFlow(sseed).entries()) {
+    const s = flowById[id];
+    const pk = i === 0 ? [0, 0, 0] : bestFlow(s);
+    for (const [k, o] of pk.entries()) await page.getByTestId(`stage-${k}-${o}`).click();
+    await page.getByRole("button", { name: "Check the design" }).click();
+    await page.getByTestId("verdict").waitFor();
+    flowPoints += scoreFlow(s, pk).points;
+    if (i === 0) await page.screenshot({ path: `${SHOTS}/build-the-flow-reveal.png`, fullPage: true });
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith(`${flowPoints} `), "build-the-flow score");
+
+  // Pipeline Tycoon: round 1 buys nothing, the rest the cheapest set that
+  // gets through the week.
+  await page.goto(`${BASE}/pipeline-tycoon?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  let tycoonPoints = 0;
+  for (const [i, id] of dealTycoon(sseed).entries()) {
+    const s = tycoonById[id];
+    const buy = i === 0 ? [] : bestTycoon(s);
+    for (const g of buy) await page.getByTestId(`guard-${s.offered.indexOf(g)}`).click();
+    await page.getByRole("button", { name: "Run the week" }).click();
+    await page.getByTestId("verdict").waitFor();
+    tycoonPoints += scoreTycoon(s, buy).points;
+    if (i === 1) await page.screenshot({ path: `${SHOTS}/pipeline-tycoon-reveal.png`, fullPage: true });
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith(`${tycoonPoints} `), "pipeline-tycoon score");
+
+  // Match the Records: round 1 merges every pair, the rest are right.
+  await page.goto(`${BASE}/match-records?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  let matchPoints = 0;
+  for (const [i, id] of dealMatch(sseed).entries()) {
+    const s = matchById[id];
+    const calls = i === 0 ? s.pairs.map(() => SAME) : rightCalls(s);
+    assert.ok(await page.getByRole("button", { name: "Merge the duplicates" }).isDisabled(), "waits for every pair");
+    for (const [k, c] of calls.entries()) await page.getByTestId(`box-${k}-${c}`).click();
+    await page.getByRole("button", { name: "Merge the duplicates" }).click();
+    await page.getByTestId("verdict").waitFor();
+    matchPoints += scoreMatch(s, calls).points;
+    if (i === 0) await page.screenshot({ path: `${SHOTS}/match-records-reveal.png`, fullPage: true });
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith(`${matchPoints} `), "match-records score");
+
+  // Classify It: round 1 labels everything Public, the rest are right.
+  await page.goto(`${BASE}/classify-it?seed=${sseed}`);
+  await page.getByRole("button", { name: "Play the challenge" }).click();
+  let classifyPoints = 0;
+  for (const [i, id] of dealClassify(sseed).entries()) {
+    const s = classifyById[id];
+    const labels = i === 0 ? s.docs.map(() => 0) : classifyRight(s);
+    assert.ok(await page.getByRole("button", { name: "Apply the labels" }).isDisabled(), "waits for every file");
+    for (const [k, l] of labels.entries()) await page.getByTestId(`box-${k}-${l}`).click();
+    await page.getByRole("button", { name: "Apply the labels" }).click();
+    await page.getByTestId("verdict").waitFor();
+    classifyPoints += scoreClassify(s, labels).points;
+    if (i === 0) await page.screenshot({ path: `${SHOTS}/classify-it-reveal.png`, fullPage: true });
+    await page.getByRole("button", { name: /Next round|See results/ }).click();
+  }
+  await page.getByText("Your takeaways").waitFor();
+  assert.ok((await page.locator("h1").textContent()).startsWith(`${classifyPoints} `), "classify-it score");
+
   // Pipeline Order: round 1 runs the shuffled order, the rest are moved
   // into the steps' listed (safe) order with the arrow buttons.
   await page.goto(`${BASE}/pipeline-order?seed=${sseed}`);
@@ -542,7 +662,7 @@ try {
     assert.equal(await page.locator(".daily-game").textContent(), `From ${GAMES.find((g) => g.slug === game).name}`);
     const opt = page.locator(".panel .options .btn, .panel .choices .btn");
     // Sorting rounds (Value or Effort) need every item placed first.
-    const firstBoxes = page.locator('[data-testid^="box-"][data-testid$="-0"]');
+    const firstBoxes = page.locator('[data-testid^="box-"][data-testid$="-0"], [data-testid^="col-"][data-testid$="-0"], [data-testid^="stage-"][data-testid$="-0"]');
     for (let k = 0; k < (await firstBoxes.count()); k++) await firstBoxes.nth(k).click();
     if (await opt.count()) await opt.first().click();
     else await page.locator(".panel .btn-primary").first().click();
@@ -595,6 +715,22 @@ try {
     await page.getByRole("button", { name: i === PRACTICE_ROUNDS ? "See results" : "Next round" }).click();
   }
   await page.getByText("Practice over · Simpson's paradox").waitFor();
+
+  // More traps, mixed: every trap kind comes up, each new one explained.
+  await page.goto(`${BASE}/correlation?practice=simpson`);
+  await page.getByTestId("more-traps").getByRole("link", { name: /More traps/ }).click();
+  await page.waitForURL(/practice=mixed/);
+  await page.goto(`${BASE}/correlation?practice=mixed&seed=e2e-more`);
+  await page.getByRole("button", { name: "Start practice" }).click();
+  for (let i = 1; i <= PRACTICE_ROUNDS; i++) {
+    const kind = mixedKind("e2e-more", i);
+    await page.getByRole("button", { name: "Lock in" }).click();
+    assert.equal(await page.locator(".kind-tag").textContent(), CORR_LABELS[kind], `mixed round ${i}`);
+    if (kind === "lookalike") assert.equal(await page.getByTestId("lookalikes").locator("figure").count(), 3);
+    if (MORE_TRAP_KINDS.includes(kind)) await page.screenshot({ path: `${SHOTS}/correlation-${kind}.png`, fullPage: true });
+    await page.getByRole("button", { name: i === PRACTICE_ROUNDS ? "See results" : "Next round" }).click();
+  }
+  await page.getByText("Practice over · More traps").waitFor();
 
   // Learning paths: the games above complete "Reading data honestly"'s
   // first two steps and most of the AI path.
@@ -729,6 +865,53 @@ try {
     await phone.getByTestId("verdict").waitFor();
     await phone.screenshot({ path: `${SHOTS}/phone-phishing-reveal.png`, fullPage: true });
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: phishing-inbox");
+    await phone.goto(`${BASE}/agent-setup?seed=${sseed}`);
+    await phone.getByRole("button", { name: "Play the challenge" }).click();
+    await phone.screenshot({ path: `${SHOTS}/phone-agent-setup.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: agent-setup");
+    await phone.getByRole("button", { name: "Run the day" }).click();
+    await phone.getByTestId("verdict").waitFor();
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: agent-setup reveal");
+    await phone.goto(`${BASE}/star-builder?seed=${sseed}`);
+    await phone.getByRole("button", { name: "Play the challenge" }).click();
+    for (let k = 0; k < (await phone.locator('[data-testid^="col-"][data-testid$="-0"]').count()); k++) await phone.getByTestId(`col-${k}-0`).click();
+    await phone.getByRole("button", { name: "Test the model" }).click();
+    await phone.getByTestId("verdict").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-star-builder-reveal.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: star-builder");
+    await phone.goto(`${BASE}/build-the-flow?seed=${sseed}`);
+    await phone.getByRole("button", { name: "Play the challenge" }).click();
+    for (const k of [0, 1, 2]) await phone.getByTestId(`stage-${k}-0`).click();
+    await phone.getByRole("button", { name: "Check the design" }).click();
+    await phone.getByTestId("verdict").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-build-the-flow-reveal.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: build-the-flow");
+    await phone.goto(`${BASE}/pipeline-tycoon?seed=${sseed}`);
+    await phone.getByRole("button", { name: "Play the challenge" }).click();
+    await phone.getByRole("button", { name: "Run the week" }).click();
+    await phone.getByTestId("verdict").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-pipeline-tycoon-reveal.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: pipeline-tycoon");
+    await phone.goto(`${BASE}/match-records?seed=${sseed}`);
+    await phone.getByRole("button", { name: "Play the challenge" }).click();
+    for (let k = 0; k < (await phone.getByTestId("match-pair").count()); k++) await phone.getByTestId(`box-${k}-1`).click();
+    await phone.getByRole("button", { name: "Merge the duplicates" }).click();
+    await phone.getByTestId("verdict").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-match-records-reveal.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: match-records");
+    await phone.goto(`${BASE}/classify-it?seed=${sseed}`);
+    await phone.getByRole("button", { name: "Play the challenge" }).click();
+    for (let k = 0; k < 5; k++) await phone.getByTestId(`box-${k}-3`).click();
+    await phone.getByRole("button", { name: "Apply the labels" }).click();
+    await phone.getByTestId("verdict").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-classify-it-reveal.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: classify-it");
+    await phone.goto(`${BASE}/correlation?practice=lookalike`);
+    await phone.getByRole("button", { name: "Start practice" }).click();
+    await phone.getByRole("button", { name: "Lock in" }).click();
+    await phone.getByTestId("lookalikes").waitFor();
+    await phone.screenshot({ path: `${SHOTS}/phone-correlation-lookalike.png`, fullPage: true });
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > 390), false, "phone scroll: lookalike");
     await phone.goto(`${BASE}/pipeline-order?seed=${sseed}`);
     await phone.getByRole("button", { name: "Play the challenge" }).click();
     await phone.getByRole("button", { name: "Run it in this order" }).click();

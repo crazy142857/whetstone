@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import ScatterPlot, { PlotLegend, TimeSeries } from "@/components/ScatterPlot";
+import ScatterPlot, { PlotLegend, TimeSeries, Lookalikes } from "@/components/ScatterPlot";
 import { makeRound, KIND_LABELS } from "@/lib/correlation/rounds";
 import { scoreGuess, initialState, summarize, GRADE_LABELS, START_LIVES } from "@/lib/correlation/scoring";
 import { explainRound, fmt } from "@/lib/correlation/explain";
 import { randomSeed } from "@/lib/rng";
 import { saveGame, loadGames, bestScore } from "@/lib/client/history";
-import { PRACTICE_KINDS, PRACTICE_ROUNDS, PRACTICE_BLURBS, PRACTICE_SLUG } from "@/lib/correlation/practice";
+import { PRACTICE_KINDS, PRACTICE_ROUNDS, PRACTICE_BLURBS, PRACTICE_SLUG, MORE_TRAPS, practiceRound } from "@/lib/correlation/practice";
 
 const clamp = (v) => Math.max(-1, Math.min(1, Math.round(v * 100) / 100));
 
@@ -22,6 +22,15 @@ function Lives({ lives }) {
   );
 }
 
+function PracticeLink({ kind }) {
+  return (
+    <Link className="btn practice-pick" href={`/correlation?practice=${kind}`}>
+      <strong>{KIND_LABELS[kind]}</strong>
+      <span className="faint">{PRACTICE_BLURBS[kind]}</span>
+    </Link>
+  );
+}
+
 function PracticePicker({ current }) {
   return (
     <div className="card">
@@ -30,11 +39,17 @@ function PracticePicker({ current }) {
         {PRACTICE_ROUNDS} rounds of one kind, no lives. Doesn't change your best score.
       </p>
       <div className="practice-grid">
-        {PRACTICE_KINDS.filter((k) => k !== current).map((k) => (
-          <Link key={k} className="btn practice-pick" href={`/correlation?practice=${k}`}>
-            <strong>{KIND_LABELS[k]}</strong>
-            <span className="faint">{PRACTICE_BLURBS[k]}</span>
-          </Link>
+        {PRACTICE_KINDS.filter((k) => k !== current && !MORE_TRAPS.includes(k)).map((k) => (
+          <PracticeLink key={k} kind={k} />
+        ))}
+      </div>
+      <h3 style={{ fontSize: "1rem", margin: "16px 0 4px" }}>More traps</h3>
+      <p className="muted" style={{ margin: "0 0 10px", fontSize: "0.9rem" }}>
+        Four traps the main game doesn&apos;t deal, one at a time or all mixed together.
+      </p>
+      <div className="practice-grid" data-testid="more-traps">
+        {MORE_TRAPS.filter((k) => k !== current).map((k) => (
+          <PracticeLink key={k} kind={k} />
         ))}
       </div>
     </div>
@@ -50,7 +65,7 @@ function Intro({ onStart, challengeSeed, best, practice }) {
           <h1 style={{ fontSize: "2rem", marginTop: 4 }}>{KIND_LABELS[practice]}</h1>
         </div>
         <p className="muted" style={{ margin: 0 }}>
-          {PRACTICE_BLURBS[practice]} {PRACTICE_ROUNDS} rounds of just this kind, no lives, and the explanation after each
+          {PRACTICE_BLURBS[practice]} {PRACTICE_ROUNDS} rounds{practice === "mixed" ? "" : " of just this kind"}, no lives, and the explanation after each
           one. Scored like the main game, but saved separately.
         </p>
         <div className="actions">
@@ -178,7 +193,7 @@ export default function CorrelationGame({ challengeSeed, practice = null }) {
       setResults([]);
       setLast(null);
       setGuess(0);
-      setRound(practice ? makeRound(s, 1, practice) : makeRound(s, 1));
+      setRound(practice ? practiceRound(s, 1, practice) : makeRound(s, 1));
       setPhase("guess");
     },
     [practice],
@@ -225,7 +240,7 @@ export default function CorrelationGame({ challengeSeed, practice = null }) {
       setPhase("over");
       return;
     }
-    setRound(practice ? makeRound(seed, round.index + 1, practice) : makeRound(seed, round.index + 1));
+    setRound(practice ? practiceRound(seed, round.index + 1, practice) : makeRound(seed, round.index + 1));
     setGuess(0);
     setPhase("guess");
   }, [finished, seed, round, practice]);
@@ -323,6 +338,7 @@ export default function CorrelationGame({ challengeSeed, practice = null }) {
                 <h3>{ex.title}</h3>
                 {ex.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
                 {round.kind === "spurious" && <TimeSeries round={round} />}
+                {round.kind === "lookalike" && <Lookalikes round={round} />}
               </div>
             </>
           )}

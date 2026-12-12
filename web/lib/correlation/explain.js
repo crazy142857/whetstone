@@ -89,5 +89,55 @@ export function explainRound(round, guess) {
     };
   }
 
+
+  if (kind === "range") {
+    return {
+      title: "Restricted range: the cut-off hid the trend",
+      paragraphs: [
+        you,
+        `These are only the ${reveal.who}: ${reveal.shown} out of ${reveal.total}. Among everyone, r is ${fmt(reveal.rFull)}; among the ones you can see, it's ${fmt(r)}.`,
+        "Choosing people by x throws away the low end, and with it most of the spread that shows the trend. The relationship is just as real; this slice is too narrow to show it.",
+        "Before concluding that a test or score \"doesn't predict anything\", ask who was left out of the data and why.",
+      ],
+    };
+  }
+
+  if (kind === "fan") {
+    return {
+      title: "One r, but the spread fans out",
+      paragraphs: [
+        you,
+        `Around the line, points on the right third scatter about ${reveal.ratio.toFixed(1)} times as widely as on the left third (a spread of ${reveal.spreadHigh.toFixed(2)} against ${reveal.spreadLow.toFixed(2)}).`,
+        `r = ${fmt(r)} is an average over the whole range. Predictions from the line are tight for small x and loose for large x, and r alone can't tell you that.`,
+        "When the spread grows with x (sales by store size, spend by income), report how far off a prediction can be at each end, or work on a log scale.",
+      ],
+    };
+  }
+
+  if (kind === "clusters") {
+    const groups = reveal.groupR.map(fmt).join(" and ");
+    return {
+      title: "Two clusters, no trend inside either",
+      paragraphs: [
+        you,
+        `All together, r is ${fmt(r)}. Inside each group it's ${groups}: close to nothing.`,
+        "The correlation is just the gap between the groups, such as big stores against small ones, or two product lines. Inside a group, x tells you very little about y.",
+        "When a scatter plot falls into clumps, find out what the clumps are and look at each one before reading anything into r.",
+      ],
+    };
+  }
+
+  if (kind === "lookalike") {
+    return {
+      title: "Same r, very different data",
+      paragraphs: [
+        you,
+        `This shape has r = ${fmt(r)}. So do the three plots below, to two decimals, yet each one tells a different story.`,
+        "This is the lesson of Anscombe's quartet (1973): a correlation, a mean or a fitted line can match exactly while the data underneath has nothing in common.",
+        "Never report r without looking at the plot it came from.",
+      ],
+    };
+  }
+
   return { title: "Straight read", paragraphs: [you, plainTip(r)] };
 }

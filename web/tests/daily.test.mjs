@@ -30,7 +30,9 @@ test("daily: same date, same deck; different dates differ; every round resolves"
   // Over a year, every game shows up plenty.
   const counts = {};
   for (const d of all) for (const k of dailyDeck(d)) counts[parseRoundKey(k).game] = (counts[parseRoundKey(k).game] || 0) + 1;
-  for (const g of Object.keys(DAILY_POOL)) assert.ok(counts[g] > 12, `${g}: ${counts[g]}`);
+  // "Plenty" scales with the pool: at least 40% of a fair share.
+  const fair = (all.length * DAILY_ROUNDS) / Object.keys(DAILY_POOL).length;
+  for (const g of Object.keys(DAILY_POOL)) assert.ok(counts[g] > fair * 0.4, `${g}: ${counts[g]} of a fair ${fair.toFixed(0)}`);
 });
 
 test("daily: round keys round-trip, unknown keys resolve to nothing", () => {
